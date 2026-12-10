@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BriefCheck: agree on the brief before work starts</title>
+<title>BriefMirror: did the agency understand your brief?</title>
 <style>
   :root{
     --ink:#16202c; --muted:#5b6675; --line:#e2e6ec; --bg:#f6f7f9; --card:#fff;
@@ -18,6 +18,8 @@
   .bar{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
   .logo{font-weight:800;font-size:18px;letter-spacing:-.02em;cursor:pointer}
   .logo span{color:var(--brand)}
+  .side{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border-radius:6px;padding:3px 8px;background:var(--brand-soft);color:var(--brand);margin-left:8px;vertical-align:2px}
+  .side.agency{background:#16202c;color:#fff}
   .score-pill{display:none;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
   .score-pill b{font-size:18px;color:var(--ink);min-width:2.2em;text-align:right}
   .score-pill .delta{font-weight:700;font-size:13px;opacity:0;transition:opacity .3s}
@@ -49,11 +51,12 @@
   label small{font-weight:400;color:var(--muted)}
   input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfd5dd;border-radius:10px;background:#fff;color:var(--ink)}
   textarea{min-height:72px;resize:vertical}
-  input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .row label{margin-top:10px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;padding:12px 18px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;text-decoration:none}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;padding:12px 18px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;text-decoration:none;text-align:center}
   .btn.ghost{background:#fff;color:var(--brand)}
+  .btn.dark{background:#16202c;border-color:#16202c}
   .btn.block{width:100%}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .actions{display:grid;gap:10px;margin-top:16px}
@@ -63,7 +66,8 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{border:1px solid #cfd5dd;border-radius:999px;padding:7px 12px;font-size:14px;background:#fff;cursor:pointer;user-select:none}
   .chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
-  /* SMART meter */
+  .theory{display:inline-block;font-size:11px;font-weight:700;background:#16202c;color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px;letter-spacing:.02em}
+  /* SMART */
   .smart{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 10px}
   .letter{text-align:center;border-radius:10px;padding:8px 2px;background:var(--bad-soft);color:var(--bad);transition:.2s}
   .letter b{display:block;font-size:20px;line-height:1.1}
@@ -81,14 +85,12 @@
   .vpc li{font-size:14px;display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:8px;background:var(--bad-soft);color:#7d1a1f}
   .vpc li.ok{background:var(--ok-soft);color:var(--ok)}
   .vpc li i{font-style:normal;font-weight:800;flex:none;width:16px}
-  .agency-tag{display:inline-block;font-size:11px;font-weight:700;background:#16202c;color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
-  /* KPI rows */
-  .kpi{border:1px dashed #cfd5dd;border-radius:10px;padding:4px 12px 12px;margin-bottom:10px}
+  .kpi{border:1px dashed #cfd5dd;border-radius:10px;padding:4px 12px 12px;margin-top:12px}
   .kpi .t{font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
-  /* Result */
+  /* Score ring */
   .gauge{display:flex;align-items:center;gap:16px}
   .ring{--p:0;--c:var(--bad);width:104px;height:104px;border-radius:50%;flex:none;background:conic-gradient(var(--c) calc(var(--p)*1%),#eceff3 0);display:grid;place-items:center}
-  .ring div{width:80px;height:80px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
+  .ring div{width:80px;height:80px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;font-weight:800}
   .breakdown{display:grid;gap:6px;font-size:14px;flex:1}
   .breakdown .l{display:flex;justify-content:space-between}
   .track{height:6px;background:#eceff3;border-radius:6px;overflow:hidden}
@@ -101,21 +103,42 @@
   .status.no{background:var(--bad-soft);color:var(--bad)}
   .status.ok{background:var(--ok-soft);color:var(--ok)}
   .status.mid{background:var(--warn-soft);color:var(--warn)}
-  .brief{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .brief{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:14px}
   .brief h2{font-size:20px}
   .brief dl{margin:12px 0 0;display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:14px}
   .brief dt{font-weight:700;color:var(--muted)}
   .brief dd{margin:0}
-  .brief .missing{color:var(--bad);font-style:italic}
-  .brief table{width:100%;border-collapse:collapse;font-size:13px}
-  .brief td,.brief th{border-bottom:1px solid var(--line);text-align:left;padding:5px 4px;vertical-align:top}
+  .missing{color:var(--bad);font-style:italic}
   .qs{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
-  .sign label{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0}
-  .sign input{width:20px;height:20px}
-  .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+  .linkbox{display:flex;gap:8px;margin-top:10px}
+  .linkbox input{flex:1;font-size:13px;color:var(--muted)}
+  /* Quiz */
+  .q{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+  .q:first-of-type{border-top:0;margin-top:0}
+  .opts{display:grid;gap:6px}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid #cfd5dd;border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer;font-weight:400;margin:0}
+  .opt input{margin-top:3px}
+  .opt.on{border-color:var(--brand);background:var(--brand-soft)}
+  .conf{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted)}
+  .conf button{width:34px;height:34px;border-radius:8px;border:1px solid #cfd5dd;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+  .conf button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .ticks{display:grid;gap:6px}
+  .ticks label{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;font-size:14px}
+  .ticks input{width:18px;height:18px}
+  /* Mirror */
+  .mirror{display:grid;gap:8px}
+  .mrow{border-radius:10px;padding:10px 12px;border-left:4px solid var(--bad);background:var(--bad-soft)}
+  .mrow.ok{border-color:var(--ok);background:var(--ok-soft)}
+  .mrow .h{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+  .mrow .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;font-size:14px}
+  .mrow .cols small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+  .mrow .flag{font-size:12px;font-weight:700;color:var(--bad);margin-top:4px}
+  .mrow .fix{font-size:12px;color:#7d1a1f;margin-top:4px}
+  .big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .big2 .stat .n{font-size:30px}
+  .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw}
   .toast.show{opacity:1}
-  .theory{font-size:13px;color:var(--muted);background:var(--brand-soft);border-radius:10px;padding:10px 12px;margin:0 0 14px}
-  .theory b{color:var(--brand)}
+  .hide{display:none!important}
   @media (min-width:640px){
     h1{font-size:36px}
     .stats{grid-template-columns:1fr 1fr 1fr}
@@ -126,11 +149,7 @@
   @media (max-width:420px){ .brief dl{grid-template-columns:1fr} .brief dt{margin-top:6px} }
   @media print{
     header,.nav,.no-print,.toast{display:none!important}
-    body{background:#fff}
-    main{padding:0}
-    .screen{display:none!important}
-    #result{display:block!important}
-    #result > *:not(#briefDoc){display:none!important}
+    body{background:#fff} main{padding:0}
     .brief{border:0;padding:0}
   }
 </style>
@@ -138,14 +157,14 @@
 <body>
 <header>
   <div class="bar">
-    <div class="logo" onclick="go('start')">Brief<span>Check</span></div>
+    <div><span class="logo" onclick="home()">Brief<span>Mirror</span></span><span class="side" id="sideTag">Brand</span></div>
     <div class="score-pill" id="pill">Brief Clarity <b id="pillScore">0</b><span class="delta" id="pillDelta"></span></div>
   </div>
   <nav class="steps" id="steps">
     <button data-go="goals"><b>1</b>Goals</button>
     <button data-go="plan"><b>2</b>Plan</button>
     <button data-go="control"><b>3</b>Control</button>
-    <button data-go="result"><b>✓</b>Result</button>
+    <button data-go="send"><b>➜</b>Send</button>
   </nav>
 </header>
 
@@ -153,8 +172,8 @@
   <!-- START -->
   <section class="screen on" id="start">
     <div class="kicker">For brand teams & agencies</div>
-    <h1>The brief nobody understood.</h1>
-    <p class="lead">Brand managers think their briefs are clear. Agencies don't. Work gets redone, deadlines slip, money is wasted. BriefCheck helps both sides agree on what a campaign must achieve, and how success will be measured, <b>before</b> work starts.</p>
+    <h1>Did the agency read your brief the way you meant it?</h1>
+    <p class="lead">Brand managers think their briefs are clear. Agencies don't. BriefMirror finds out <b>before</b> work starts: you write the brief, the agency takes a blind quiz on it, and the Mirror shows where you disagree and how much money that puts at risk.</p>
     <div class="stats">
       <div class="stat"><div class="n">80%</div><div class="t">of marketers think they write good briefs</div></div>
       <div class="stat"><div class="n" style="color:var(--bad)">10%</div><div class="t">of agencies agree</div></div>
@@ -163,38 +182,40 @@
     <p class="src">Source: IPA BetterBriefs, 1,700+ marketers and agency staff in 70+ countries, 2021.</p>
     <div class="actions">
       <button class="btn" onclick="newBrief()">Start a brief</button>
-      <button class="btn ghost" onclick="loadExample()">Load a bad example brief</button>
+      <button class="btn dark" onclick="demoMode()">Demo mode (one phone)</button>
     </div>
-    <div class="actions" id="resumeWrap" style="display:none;grid-template-columns:1fr">
+    <div class="actions hide" id="resumeWrap" style="grid-template-columns:1fr">
       <button class="btn ghost" onclick="go('goals')">Continue my saved brief</button>
     </div>
     <div class="card" style="margin-top:20px">
-      <h3>How it works: Goals → Plan → Control</h3>
+      <h3>How it works</h3>
       <ul class="how">
-        <li><span class="num">1</span><span><b>Goals.</b> Write the campaign goal and check it live against <b>SMART</b>.</span></li>
-        <li><span class="num">2</span><span><b>Plan.</b> Add audience, message, channels and budget. The <b>Agency view</b> (Value Proposition Canvas) shows what the agency still needs.</span></li>
-        <li><span class="num">3</span><span><b>Control.</b> Agree KPIs, where they're measured and when you'll check in.</span></li>
-        <li><span class="num">✓</span><span><b>Result.</b> Get a Brief Clarity Score, a one-page agreed brief and the questions the agency would ask.</span></li>
+        <li><span class="num">1</span><span><b>Goals → Plan → Control.</b> The brand writes the brief. The goal is checked live against <b>SMART</b>.</span></li>
+        <li><span class="num">2</span><span><b>Send to agency.</b> One link, no login. The agency reads the brief, then answers a <b>blind quiz</b>: goal, KPI, target, deadline, audience, budget.</span></li>
+        <li><span class="num">3</span><span><b>Agency view.</b> The agency says what's missing and what would help (<b>Value Proposition Canvas</b>, with the agency as the customer of the brief).</span></li>
+        <li><span class="num">4</span><span><b>Mirror.</b> Brand vs agency answers side by side, an <b>Alignment Score</b> and the <b>€ at risk</b>. "Agreed" only unlocks at 100%.</span></li>
       </ul>
     </div>
   </section>
 
   <!-- STEP 1 GOALS -->
   <section class="screen" id="goals">
-    <div class="kicker">Step 1 of 3 · Goals</div>
+    <div class="kicker">Brand · Step 1 of 3 · Goals</div>
     <h2>What must the campaign achieve?</h2>
     <p class="lead">Planning starts with the goal. Make it SMART so the agency knows what "success" means.</p>
+    <div class="status mid hide" id="roundNote"></div>
 
     <div class="card">
-      <div class="meter-head"><h3>SMART check</h3><span class="big" id="smartScore">0/5</span></div>
+      <div class="meter-head"><h3>SMART check <span class="theory">Theory: SMART goals</span></h3><span class="big" id="smartScore">0/5</span></div>
       <div class="smart" id="smartMeter"></div>
       <ul class="warns" id="smartWarns"></ul>
     </div>
+
     <div class="card">
       <label for="g_text">Campaign goal <small>(one sentence)</small></label>
-      <textarea id="g_text" data-k="goal.text" placeholder="e.g. Increase brand awareness of our oat drink among 18–24 year-olds in Lithuania"></textarea>
-      <label for="g_metric">How will you measure it? <small>(the metric)</small></label>
-      <input type="text" id="g_metric" data-k="goal.metric" placeholder="e.g. % of 18–24s who name our brand unprompted">
+      <textarea id="g_text" data-k="goal.text" placeholder="e.g. Increase unprompted awareness of our oat drink among 18–24 year-olds in Lithuania"></textarea>
+      <label for="g_kpi">Primary KPI <small>(how you'll measure it)</small></label>
+      <select id="g_kpi" data-k="goal.kpi"></select>
       <div class="row">
         <div><label for="g_base">Today <small>(baseline)</small></label><input type="number" id="g_base" data-k="goal.baseline" placeholder="e.g. 12" inputmode="decimal"></div>
         <div><label for="g_target">Target</label><input type="number" id="g_target" data-k="goal.target" placeholder="e.g. 20" inputmode="decimal"></div>
@@ -204,18 +225,19 @@
       <label for="g_why">Why does this matter for the business?</label>
       <textarea id="g_why" data-k="goal.why" placeholder="e.g. 18–24s are our fastest-growing segment; awareness drives first trial in stores"></textarea>
     </div>
-
   </section>
 
   <!-- STEP 2 PLAN -->
   <section class="screen" id="plan">
-    <div class="kicker">Step 2 of 3 · Plan</div>
+    <div class="kicker">Brand · Step 2 of 3 · Plan</div>
     <h2>How will we get there?</h2>
-    <p class="lead">Give the agency what it needs to do the work. The Agency view shows what's still missing.</p>
+    <p class="lead">Give the agency what it needs to do the work.</p>
 
     <div class="card">
-      <label for="p_aud">Target audience <small>(who exactly?)</small></label>
-      <textarea id="p_aud" data-k="plan.audience" placeholder="e.g. 18–24 year-olds in Vilnius and Kaunas, students, buy coffee on the go, mostly on TikTok"></textarea>
+      <label for="p_seg">Primary audience</label>
+      <select id="p_seg" data-k="plan.segment"></select>
+      <label for="p_aud">Audience details <small>(habits, place, insight)</small></label>
+      <textarea id="p_aud" data-k="plan.audience" placeholder="e.g. Students in Vilnius and Kaunas, buy coffee on the go, 1h+ a day on TikTok"></textarea>
       <label for="p_msg">Single key message</label>
       <input type="text" id="p_msg" data-k="plan.message" placeholder="e.g. Oat drink that tastes like a treat, not a compromise">
       <label>Channels</label>
@@ -229,19 +251,28 @@
     </div>
 
     <div class="card">
-      <h3>Agency view <span class="agency-tag">Value Proposition Canvas</span></h3>
-      <p class="src" style="margin:0 0 10px">The brief is a product, and the agency is its customer. Green = covered, red = the agency will have to guess.</p>
+      <h3>Agency view preview <span class="theory">Value Proposition Canvas</span></h3>
+      <p class="src" style="margin:0 0 10px">The agency is the customer of your brief. Green = covered, red = the agency will have to guess.</p>
       <div class="vpc" id="vpc"></div>
     </div>
   </section>
 
   <!-- STEP 3 CONTROL -->
   <section class="screen" id="control">
-    <div class="kicker">Step 3 of 3 · Control</div>
+    <div class="kicker">Brand · Step 3 of 3 · Control</div>
     <h2>How will we know it's working?</h2>
-    <p class="lead">Agree the KPIs, where the numbers come from, and when you check in, before any money is spent.</p>
+    <p class="lead">Agree where the numbers come from and when you check in, before any money is spent.</p>
 
-    <div class="card" id="kpis"></div>
+    <div class="card">
+      <h3>Primary KPI: <span id="kpiEcho" style="color:var(--brand)"></span></h3>
+      <label for="c_src">Measured in <small>(tool or report)</small></label>
+      <input type="text" id="c_src" data-k="control.source" placeholder="e.g. Quarterly brand tracker">
+      <div class="kpi"><div class="t">Secondary KPI (optional)</div>
+        <label for="k2n">KPI</label><input type="text" id="k2n" data-k="control.kpi2.name" placeholder="e.g. Video completion rate">
+        <div class="row"><div><label for="k2s">Measured in</label><input type="text" id="k2s" data-k="control.kpi2.source" placeholder="e.g. TikTok Ads Manager"></div>
+        <div><label for="k2t">Target</label><input type="text" id="k2t" data-k="control.kpi2.target" placeholder="e.g. 25%"></div></div>
+      </div>
+    </div>
 
     <div class="card">
       <h3>Check-in dates</h3>
@@ -260,46 +291,105 @@
     </div>
   </section>
 
-  <!-- RESULT -->
-  <section class="screen" id="result">
-    <div class="kicker no-print">Result</div>
-    <h2 class="no-print">Brief Clarity Score</h2>
-    <div class="card no-print">
+  <!-- SEND (brand result) -->
+  <section class="screen" id="send">
+    <div class="kicker">Brand · Send</div>
+    <h2>Brief Clarity Score</h2>
+    <div class="card">
       <div class="gauge">
         <div class="ring" id="ring"><div id="ringScore">0</div></div>
         <div class="breakdown" id="breakdown"></div>
       </div>
     </div>
-
-    <div class="status no no-print" id="status"></div>
-
-    <div class="card no-print">
-      <h3>Critical checks <small style="font-weight:400;color:var(--muted)">(all must pass to send)</small></h3>
+    <div class="card">
+      <h3>Critical checks</h3>
       <ul class="checks" id="critical"></ul>
     </div>
-
-    <div class="card no-print">
-      <h3>Questions the agency would ask</h3>
+    <div class="card">
+      <h3>Questions the agency will probably ask</h3>
       <ol class="qs" id="questions"></ol>
     </div>
-
     <div class="brief" id="briefDoc"></div>
 
-    <div class="card no-print sign" style="margin-top:14px">
-      <h3>Agree before work starts</h3>
-      <label><input type="checkbox" id="s_brand"> Brand side agrees with this brief</label>
-      <label><input type="checkbox" id="s_agency"> Agency agrees with this brief</label>
-      <p class="src" id="signHint"></p>
+    <div class="card" style="border-color:var(--brand)">
+      <h3>Send to agency <span id="roundTag" class="src"></span></h3>
+      <p class="src" style="margin:0">The agency reads your brief, then takes a blind quiz. Their answers come back to you as a link that opens the Mirror. Everything is stored in the link itself, no account needed.</p>
+      <button class="btn block" style="margin-top:10px" onclick="makeShare()">Send to agency</button>
+      <div id="shareOut" class="hide">
+        <div class="linkbox"><input type="text" id="shareLink" readonly><button class="btn ghost" onclick="copyField('shareLink')">Copy</button></div>
+        <p class="src">Send this link to your agency (email, Slack, WhatsApp).</p>
+      </div>
+      <button class="btn dark block hide" id="simBtn" style="margin-top:10px" onclick="simulateAgency()">Demo: simulate the agency's answers</button>
+    </div>
+  </section>
+
+  <!-- AGENCY -->
+  <section class="screen" id="agency">
+    <div id="agRead">
+      <div class="kicker">Agency · Step 1 · Read</div>
+      <h2>Read the brief carefully</h2>
+      <p class="lead">Next you'll answer a short quiz without seeing the brief. That shows the brand what actually came across.</p>
+      <div class="brief" id="agBrief"></div>
+      <button class="btn block" onclick="startQuiz()">I've read it: start the blind quiz</button>
     </div>
 
-    <div class="actions no-print">
-      <button class="btn" onclick="copyBrief()">Copy brief</button>
-      <button class="btn ghost" onclick="window.print()">Print / save as PDF</button>
+    <div id="agQuiz" class="hide">
+      <div class="kicker">Agency · Step 2 · Blind quiz</div>
+      <h2>What did the brief ask for?</h2>
+      <p class="lead">The brief is hidden now. Answer from memory, and rate how sure you are (1 = guess, 5 = certain).</p>
+      <div class="card" id="quiz"></div>
+
+      <div class="card">
+        <h3>Agency view <span class="theory">Value Proposition Canvas — agency as customer</span></h3>
+        <label for="a_job">Your job with this brief</label>
+        <select id="a_job" data-a="job">
+          <option value="">Choose…</option>
+          <option>Create the campaign idea</option><option>Plan and buy media</option><option>Run social / influencer content</option><option>Produce video and visuals</option><option>Full campaign: idea to results</option>
+        </select>
+        <label>What's missing or unclear? <small>(pains)</small></label>
+        <div class="ticks" id="pains"></div>
+        <input type="text" data-a="painText" placeholder="Anything else unclear?" style="margin-top:8px">
+        <label>What would help? <small>(gains)</small></label>
+        <div class="ticks" id="gains"></div>
+        <input type="text" data-a="gainText" placeholder="Anything else that would help?" style="margin-top:8px">
+      </div>
+      <button class="btn block" onclick="finishQuiz()">Send back to brand</button>
     </div>
-    <div class="actions no-print" style="grid-template-columns:1fr">
-      <button class="btn ghost" id="fixedBtn" onclick="loadFixed()" style="display:none">Show the fixed version of the example</button>
-      <button class="btn ghost" onclick="if(confirm('Clear this brief and start over?'))newBrief()">Start a new brief</button>
+
+    <div id="agDone" class="hide">
+      <div class="kicker">Agency · Done</div>
+      <h2>Send your answers back</h2>
+      <p class="lead">This link opens the Mirror for the brand: your answers next to theirs.</p>
+      <div class="card">
+        <div class="linkbox"><input type="text" id="returnLink" readonly><button class="btn ghost" onclick="copyField('returnLink')">Copy</button></div>
+        <a class="btn block" id="returnOpen" style="margin-top:10px">Open the Mirror</a>
+      </div>
     </div>
+  </section>
+
+  <!-- MIRROR -->
+  <section class="screen" id="mirror">
+    <div class="kicker">Mirror <span class="theory">Control: alignment check</span></div>
+    <h2>Did the agency read it the way you meant it?</h2>
+    <p class="lead" id="mRound"></p>
+    <div class="big2">
+      <div class="stat"><div class="n" id="mAlign">0%</div><div class="t">Alignment Score</div></div>
+      <div class="stat"><div class="n" id="mRisk" style="color:var(--bad)">€0</div><div class="t">€ at risk</div></div>
+    </div>
+    <p class="src" id="mRiskNote" style="margin:8px 0 14px"></p>
+    <div class="status" id="mStatus"></div>
+
+    <div class="card">
+      <h3>Brand vs agency</h3>
+      <div class="mirror" id="mRows"></div>
+    </div>
+
+    <div class="card">
+      <h3>What the agency told you <span class="theory">Value Proposition Canvas</span></h3>
+      <div id="mVpc" style="font-size:14px"></div>
+    </div>
+
+    <div class="actions" id="mActions"></div>
   </section>
 </main>
 
@@ -310,38 +400,44 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const ORDER = ['goals','plan','control','result'];
+const ORDER = ['goals','plan','control','send'];
 const CHANNELS = ['TikTok','Instagram','YouTube','Influencers','Outdoor (OOH)','In-store','Radio','Email'];
-const KEY = 'briefcheck.v1';
+const KPIS = ['Unprompted brand awareness (%)','Sales revenue (€)','Units sold','Social engagement rate (%)','Followers gained','Website visits','Sign-ups / leads','First-time buyers (trial)'];
+const SEGMENTS = ['Gen Z, 16–24, everywhere','18–24 students in Lithuania','25–34 young professionals','Parents, 30–45','Existing customers','Everyone'];
+const DISTRACTORS = ['Grow TikTok engagement among young people','Increase sales in stores over the summer','Launch a new product line for Gen Z','Get more Instagram followers for the brand','Build awareness of the brand across Lithuania'];
+const PAINS = ['Goal is vague','No clear KPI','No target number','No deadline','Audience too broad','No budget','No single key message'];
+const GAINS = ['A KPI with a data source','Budget split (media vs production)','Audience insight / research','Agreed check-in dates','Examples of what you like'];
+const KEY = 'briefmirror.v1';
+const WASTE = 0.33; // IPA BetterBriefs: about a third of budget wasted on poor briefs
 
 function blank(){
   return {
-    goal:{text:'',metric:'',baseline:'',target:'',deadline:'',why:''},
-    plan:{audience:'',message:'',channels:[],budget:'',due:'',mandatories:''},
-    control:{kpis:[{name:'',source:'',target:''},{name:'',source:'',target:''}],checkins:['',''],owner:''},
-    sign:{brand:false,agency:false},
-    example:false
+    goal:{text:'',kpi:'',baseline:'',target:'',deadline:'',why:''},
+    plan:{segment:'',audience:'',message:'',channels:[],budget:'',due:'',mandatories:''},
+    control:{source:'',kpi2:{name:'',source:'',target:''},checkins:['',''],owner:''},
+    round:1, demo:false
   };
 }
-// Fake brand "Lumo" (fictional oat drink), for demo only
+// Fictional brand "Lumo" (oat drink). Demo data only.
 const BAD_EXAMPLE = {
-  goal:{text:'Make Gen Z love our brand this year',metric:'',baseline:'',target:'',deadline:'',why:''},
-  plan:{audience:'Gen Z',message:'',channels:['TikTok'],budget:'',due:'',mandatories:''},
-  control:{kpis:[{name:'Awareness',source:'',target:''},{name:'',source:'',target:''}],checkins:['',''],owner:''},
-  sign:{brand:false,agency:false}, example:true
+  goal:{text:'Make Gen Z love our brand this year',kpi:'',baseline:'',target:'',deadline:'',why:''},
+  plan:{segment:'',audience:'Gen Z',message:'',channels:['TikTok'],budget:'40000',due:'',mandatories:''},
+  control:{source:'',kpi2:{name:'',source:'',target:''},checkins:['',''],owner:''},
+  round:1, demo:true
 };
 const FIXED_EXAMPLE = {
-  goal:{text:'Increase unprompted brand awareness of Lumo oat drink among 18–24 year-olds in Lithuania',metric:'% of 18–24s in Lithuania who name Lumo unprompted (brand tracker)',baseline:'12',target:'20',deadline:'2027-06-30',why:'18–24s are the fastest-growing oat-drink buyers; awareness drives first trial in stores, supporting our +15% sales plan for 2027'},
-  plan:{audience:'18–24 year-olds in Vilnius and Kaunas, students and young workers who buy coffee on the go and spend 1h+ a day on TikTok',message:'Lumo tastes like a treat, not a compromise',channels:['TikTok','Influencers','In-store'],budget:'40000',due:'2027-02-15',mandatories:'Logo end-frame, allergen line "contains oats"'},
-  control:{kpis:[{name:'Unprompted awareness 18–24',source:'Quarterly brand tracker (Norstat panel)',target:'20%'},{name:'Video completion rate',source:'TikTok Ads Manager',target:'25%'}],checkins:['2027-03-31','2027-05-15'],owner:'Brand Manager, Lumo'},
-  sign:{brand:false,agency:false}, example:true
+  goal:{text:'Increase unprompted brand awareness of Lumo oat drink among 18–24 year-olds in Lithuania',kpi:KPIS[0],baseline:'12',target:'20',deadline:'2027-06-30',why:'18–24s are the fastest-growing oat-drink buyers; awareness drives first trial in stores, supporting our +15% sales plan for 2027'},
+  plan:{segment:SEGMENTS[1],audience:'Students and young workers in Vilnius and Kaunas who buy coffee on the go and spend 1h+ a day on TikTok',message:'Lumo tastes like a treat, not a compromise',channels:['TikTok','Influencers','In-store'],budget:'40000',due:'2027-02-15',mandatories:'Logo end-frame, allergen line "contains oats"'},
+  control:{source:'Quarterly brand tracker (Norstat panel)',kpi2:{name:'Video completion rate',source:'TikTok Ads Manager',target:'25%'},checkins:['2027-03-31','2027-05-15'],owner:'Brand Manager, Lumo'},
+  round:2, demo:true
 };
 
 let S = load() || blank();
-let current = 'start';
+let A = null;        // agency answers (on the agency side)
+let B = null;        // brief received by the agency
 let lastScore = null;
 
-function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); return s&&s.goal&&'kpi' in s.goal ? s : null; }catch(e){ return null; } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 
 /* ---------- helpers ---------- */
@@ -352,60 +448,60 @@ const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>'
 function validDate(d){ if(!d) return null; const t=new Date(d+'T00:00:00'); return isNaN(t)?null:t; }
 function today(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
 function fmtDate(d){ const t=validDate(d); return t? t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''; }
-function getK(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
-function setK(path,val){ const ks=path.split('.'); let o=S; ks.slice(0,-1).forEach(k=>o=o[k]); o[ks.at(-1)]=val; }
+const euro = n => '€'+Math.round(n).toLocaleString('en-GB');
+function getK(obj,path){ return path.split('.').reduce((o,k)=>o?.[k], obj); }
+function setK(obj,path,val){ const ks=path.split('.'); let o=obj; ks.slice(0,-1).forEach(k=>o=o[k]); o[ks.at(-1)]=val; }
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const baseUrl = () => location.href.split('#')[0];
+const briefOnly = b => ({goal:b.goal,plan:b.plan,control:b.control,round:b.round||1});
+function hashStr(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return Math.abs(h); }
 
 /* ---------- THEORY 1: SMART ---------- */
-const VAGUE = ['love','awareness','buzz','engagement','better','more','viral','cool','famous','popular','improve','boost','grow','presence','relevant'];
-function smart(){
-  const g=S.goal, w=[];
+const VAGUE = ['love','awareness','buzz','engagement','better','more','viral','cool','famous','popular','improve','boost','grow','presence'];
+function smart(b){
+  const g=b.goal, w=[];
   const text=(g.text||'').toLowerCase();
-  const target=num(g.target), base=num(g.baseline);
-  const dl=validDate(g.deadline);
+  const target=num(g.target), base=num(g.baseline), dl=validDate(g.deadline);
+  const everyone=/\b(everyone|everybody|all people)\b/.test(text);
 
-  const S_ = words(g.text)>=6 && words(g.metric)>=2 && !/\b(everyone|everybody|all people)\b/.test(text);
+  const S_ = words(g.text)>=6 && !!g.kpi && !everyone;
   if(!g.text.trim()) w.push('Write the goal in one sentence: what changes, for whom, where.');
   else if(words(g.text)<6) w.push('Too short to be Specific. Say what changes, for whom and where.');
-  if(/\b(everyone|everybody|all people)\b/.test(text)) w.push('"Everyone" is not an audience. Who exactly?');
-  if(words(g.metric)<2) w.push('No metric. Name the one number that shows success (e.g. % aware, sales, sign-ups).');
+  if(everyone) w.push('"Everyone" is not an audience. Who exactly?');
+  if(!g.kpi) w.push('No KPI chosen. Which one number shows success?');
 
-  const M = target!==null && target>0 && words(g.metric)>=2;
+  const M = target!==null && target>0 && !!g.kpi;
   if(target===null || target<=0){
     const vw = VAGUE.find(v=>new RegExp('\\b'+v).test(text));
     w.push(vw ? `No number. How will you measure "${vw}"? Add a target.` : 'No number. What target proves success?');
   }
-
-  let A = false;
+  let A_ = false;
   if(base===null) w.push('No baseline. Without today\'s number nobody can judge if the target is achievable.');
   else if(target!==null){
-    const pct = /%|percent/.test((g.metric||'').toLowerCase());
+    const pct = /%/.test(g.kpi||'');
     if(pct && target>100) w.push('A percentage target above 100% is not achievable.');
     else if(base>0 && target/base>3) w.push(`Target is ${(target/base).toFixed(1)}× the baseline. Is that achievable with this budget?`);
     else if(target<=base) w.push('Target is not higher than the baseline. Is this really a goal?');
-    else A = true;
+    else A_ = true;
   }
-
   const R = words(g.why)>=5;
   if(!R) w.push('Not linked to the business. Why does this goal matter (sales, share, launch)?');
-
   let T = false;
-  if(!dl){ w.push(/this year|soon|asap|next year/.test(text) ? '"This year" is not a deadline. Pick a date.' : 'No deadline. By when must this be achieved?'); }
+  if(!dl) w.push(/this year|soon|asap|next year/.test(text) ? '"This year" is not a deadline. Pick a date.' : 'No deadline. By when must this be achieved?');
   else if(dl<=today()) w.push('The deadline is in the past.');
   else T = true;
-
-  const parts={S:S_,M,A,R,T};
+  const parts={S:S_,M,A:A_,R,T};
   return {parts, score:Object.values(parts).filter(Boolean).length, warnings:w};
 }
 
-/* ---------- THEORY 2: Value Proposition Canvas (agency = customer) ---------- */
-function vpc(sm){
-  const p=S.plan, c=S.control;
-  const kpiOk = c.kpis.some(k=>k.name.trim()&&k.source.trim()&&k.target.toString().trim());
-  const checkOk = c.checkins.some(d=>validDate(d));
+/* ---------- THEORY 2: VPC preview (agency = customer) ---------- */
+function vpc(b, sm){
+  const p=b.plan, c=b.control;
   return [
     {col:'Jobs the agency must do', items:[
       {label:'Understand what success looks like', ok: sm.score>=4, q:'What exactly counts as success, and what number are we aiming for?'},
-      {label:'Know who to talk to', ok: words(p.audience)>=5, q:`Who exactly is the audience: age, place, habits?${/gen ?z/i.test(p.audience)&&words(p.audience)<5?' "Gen Z" alone is about 2 billion people.':''}`},
+      {label:'Know who to talk to', ok: !!p.segment && p.segment!=='Everyone' && words(p.audience)>=5, q:`Who exactly is the audience: age, place, habits?${/gen ?z/i.test(p.audience)&&!p.segment?' "Gen Z" alone is about 2 billion people.':''}`},
       {label:'Know what to say', ok: words(p.message)>=4, q:'What is the one message people should remember?'},
       {label:'Choose channels', ok: p.channels.length>0, q:'Which channels are in scope, or should we recommend them?'},
     ]},
@@ -416,8 +512,8 @@ function vpc(sm){
       {label:'Unclear who approves', ok: words(c.owner)>=1, q:'Who signs off the work on your side?'},
     ]},
     {col:'Gains (what makes it easy)', items:[
-      {label:'Clear KPI with a data source', ok: kpiOk, q:'How and where will results be measured: which tool or report?'},
-      {label:'Check-ins agreed upfront', ok: checkOk, q:'When do we review results together?'},
+      {label:'Clear KPI with a data source', ok: !!b.goal.kpi && words(c.source)>=1, q:'Where will results be measured: which tool or report?'},
+      {label:'Check-ins agreed upfront', ok: c.checkins.some(validDate), q:'When do we review results together?'},
       {label:'Business reason explained', ok: sm.parts.R, q:'Why does this campaign matter for the business right now?'},
       {label:'Must-haves listed', ok: words(p.mandatories)>=2, q:'Any must-haves: logo, legal text, product claims?'},
     ]},
@@ -425,186 +521,318 @@ function vpc(sm){
 }
 
 /* ---------- THEORY 3: Control ---------- */
-function control(){
-  const c=S.control, w=[]; let pts=0;
-  const dl=validDate(S.goal.deadline);
-  const complete = c.kpis.filter(k=>k.name.trim()&&k.source.trim()&&k.target.toString().trim());
-  c.kpis.forEach((k,i)=>{
-    if(!k.name.trim() && !k.source.trim() && !k.target.toString().trim()) return;
-    if(!k.source.trim()) w.push(`KPI ${i+1} has no source. Where will you read the number?`);
-    if(!k.target.toString().trim()) w.push(`KPI ${i+1} has no target value.`);
-    if(!k.name.trim()) w.push(`KPI ${i+1} has no name.`);
-  });
-  if(complete.length===0) w.push('No complete KPI yet. Add a name, a source and a target.');
-  if(complete.length>=1) pts+=14;
-  if(complete.length>=2) pts+=4;
-  const ci = c.checkins.map(validDate).filter(Boolean);
-  if(ci.length===0) w.push('No check-in dates. When will brand and agency review progress?');
+function control(b){
+  const c=b.control, w=[]; let pts=0;
+  const dl=validDate(b.goal.deadline);
+  if(!b.goal.kpi) w.push('No primary KPI. Choose one on the Goals step.');
+  if(!words(c.source)) w.push('No data source. Where will you read the KPI number?');
+  if(b.goal.kpi && words(c.source)) pts+=14;
+  const k2=c.kpi2, k2any=k2.name||k2.source||k2.target, k2ok=k2.name&&k2.source&&k2.target;
+  if(k2any && !k2ok) w.push('Secondary KPI is incomplete: add a name, a source and a target.');
+  if(k2ok) pts+=4;
+  const ci=c.checkins.map(validDate).filter(Boolean);
+  if(!ci.length) w.push('No check-in dates. When will brand and agency review progress?');
   if(ci.length>=1) pts+=6;
   if(ci.length>=2) pts+=2;
   if(dl && ci.some(d=>d>dl)) w.push('A check-in is after the goal deadline. Too late to change course.');
   else if(dl && ci.length) pts+=4;
-  return {pts, max:30, warnings:w, complete:complete.length, checkins:ci.length};
+  return {pts, warnings:w, checkins:ci.length};
 }
 
-/* ---------- Score ---------- */
-function evaluate(){
-  const sm=smart(), v=vpc(sm), ct=control();
-  const vItems=v.flatMap(c=>c.items);
-  const vOk=vItems.filter(i=>i.ok).length;
-  const smartPts=sm.score/5*40, vpcPts=vOk/vItems.length*30;
+function evaluate(b){
+  const sm=smart(b), v=vpc(b,sm), ct=control(b);
+  const items=v.flatMap(c=>c.items), vOk=items.filter(i=>i.ok).length;
+  const smartPts=sm.score/5*40, vpcPts=vOk/items.length*30;
   const score=Math.round(smartPts+vpcPts+ct.pts);
   const critical=[
-    {label:'Goal is Measurable (metric + number)', ok:sm.parts.M},
+    {label:'Goal is Measurable (KPI + number)', ok:sm.parts.M},
     {label:'Goal is Time-bound (future deadline)', ok:sm.parts.T},
-    {label:'Audience is defined', ok:words(S.plan.audience)>=5},
-    {label:'Budget is stated', ok:num(S.plan.budget)>0},
-    {label:'At least one KPI with source and target', ok:ct.complete>=1},
+    {label:'Primary audience chosen', ok:!!b.plan.segment},
+    {label:'Budget is stated', ok:num(b.plan.budget)>0},
+    {label:'KPI has a data source', ok:!!b.goal.kpi && words(b.control.source)>=1},
     {label:'At least one check-in date', ok:ct.checkins>=1},
-    {label:'Brief Clarity Score is 70 or higher', ok:score>=70},
   ];
-  const critOk=critical.every(c=>c.ok);
-  const qs=[...new Set(vItems.filter(i=>!i.ok&&i.q).map(i=>i.q))];
-  if(!sm.parts.A && sm.parts.M) qs.push('Where are we today, and is this target realistic for the budget?');
+  const qs=[...new Set(items.filter(i=>!i.ok&&i.q).map(i=>i.q))];
   if(!sm.parts.T) qs.unshift('By when exactly must the result be achieved?');
-  return {sm,v,ct,score,smartPts,vpcPts,vOk,vTotal:vItems.length,critical,critOk,qs};
+  return {sm,v,ct,score,smartPts,vpcPts,critical,qs};
 }
 
-/* ---------- Render ---------- */
-function renderSmart(e){
+/* ---------- Mirror: alignment ---------- */
+function goalOptions(b){
+  const real=b.goal.text.trim()||'(No goal written)';
+  const d=DISTRACTORS.filter(x=>x.toLowerCase()!==real.toLowerCase()).slice(0,3);
+  const all=[real,...d], h=hashStr(real);
+  // stable shuffle so brand and agency see the same order
+  return all.map((x,i)=>({x,k:(h>>(i*3))%97+i})).sort((a,b)=>a.k-b.k).map(o=>o.x);
+}
+function align(b,a){
+  const g=b.goal,p=b.plan;
+  const rows=[
+    {k:'goal',label:'Main goal',brand:g.text.trim(),agency:a.goal,match:!!g.text.trim()&&a.goal===g.text.trim()&&smart(b).score>=4,
+      fix:smart(b).score<4?'Make the goal SMART (score 4/5 or more) so it can\'t be mistaken for another goal.':'The agency picked a different goal. Make it more specific.'},
+    {k:'kpi',label:'Primary KPI',brand:g.kpi,agency:a.kpi,match:!!g.kpi&&a.kpi===g.kpi,fix:'Choose one primary KPI on the Goals step.'},
+    {k:'target',label:'Target number',brand:g.target,agency:a.target,match:num(g.target)!==null&&num(a.target)===num(g.target),fix:'Put a target number on the goal.'},
+    {k:'deadline',label:'Deadline',brand:fmtDate(g.deadline),agency:fmtDate(a.deadline),match:!!validDate(g.deadline)&&a.deadline===g.deadline,fix:'Replace "this year" with a real date.'},
+    {k:'segment',label:'Audience',brand:p.segment,agency:a.segment,match:!!p.segment&&a.segment===p.segment,fix:'Choose one primary audience on the Plan step.'},
+    {k:'budget',label:'Budget',brand:num(p.budget)>0?euro(p.budget):'',agency:num(a.budget)!==null?euro(a.budget):'',match:num(p.budget)>0&&num(a.budget)===num(p.budget),fix:'State the budget clearly on the Plan step.'},
+  ];
+  rows.forEach(r=>{ r.conf=a.conf?.[r.k]||0; });
+  const matches=rows.filter(r=>r.match).length, mism=rows.length-matches;
+  const budget=num(p.budget);
+  return {rows, pct:Math.round(matches/rows.length*100), mism, total:rows.length, risk: budget>0 ? budget*(mism/rows.length)*WASTE : null};
+}
+
+/* ---------- Simulated agency (demo mode) ---------- */
+function simulate(b){
+  const sm=smart(b), g=b.goal, p=b.plan, opts=goalOptions(b);
+  const a={conf:{}, pains:[], gains:[], painText:'', gainText:'', job:'Full campaign: idea to results'};
+  const pick=(k,ok,real,guess,cOk,cGuess)=>{ a[k]=ok?real:guess; a.conf[k]=ok?cOk:cGuess; };
+  pick('goal', sm.score>=4, g.text.trim(), opts.find(o=>o!==g.text.trim()), 5, 4);
+  pick('kpi', !!g.kpi, g.kpi, 'Social engagement rate (%)', 5, 2);
+  pick('target', num(g.target)!==null, g.target, '50', 5, 1);
+  pick('deadline', !!validDate(g.deadline), g.deadline, '2026-12-31', 5, 3);
+  pick('segment', !!p.segment, p.segment, 'Gen Z, 16–24, everywhere', 5, 4);
+  pick('budget', num(p.budget)>0, p.budget, '25000', 4, 2);
+  if(sm.score<4) a.pains.push('Goal is vague');
+  if(!g.kpi) a.pains.push('No clear KPI');
+  if(num(g.target)===null) a.pains.push('No target number');
+  if(!validDate(g.deadline)) a.pains.push('No deadline');
+  if(!p.segment||p.segment==='Everyone'||words(p.audience)<5) a.pains.push('Audience too broad');
+  if(!(num(p.budget)>0)) a.pains.push('No budget');
+  if(words(p.message)<4) a.pains.push('No single key message');
+  if(!words(b.control.source)) a.gains.push('A KPI with a data source');
+  if(!b.control.checkins.some(validDate)) a.gains.push('Agreed check-in dates');
+  if(words(p.audience)<5) a.gains.push('Audience insight / research');
+  if(a.pains.length) a.painText='We would have to guess most of this and probably redo the work.';
+  return a;
+}
+
+/* ---------- Render: brief ---------- */
+function briefHTML(b, label){
+  const g=b.goal,p=b.plan,c=b.control, m=t=>`<span class="missing">${t}</span>`;
+  const ci=c.checkins.filter(validDate).map(fmtDate).join(' · ');
+  const k2=c.kpi2.name?`<br>${esc(c.kpi2.name)}: ${esc(c.kpi2.target)||'?'} (${esc(c.kpi2.source)||'?'})`:'';
+  return `<div class="kicker">${label}</div>
+    <h2>${esc(g.text)||m('No goal yet')}</h2>
+    <dl>
+      <dt>Primary KPI</dt><dd>${esc(g.kpi)||m('Missing')}${c.source?` · measured in ${esc(c.source)}`:''}${k2}</dd>
+      <dt>From → to</dt><dd>${num(g.baseline)!==null?esc(g.baseline):m('?')} → ${num(g.target)!==null?esc(g.target):m('?')}</dd>
+      <dt>Achieved by</dt><dd>${fmtDate(g.deadline)||m('No deadline')}</dd>
+      <dt>Why it matters</dt><dd>${esc(g.why)||m('Missing')}</dd>
+      <dt>Audience</dt><dd>${esc(p.segment)||m('Not chosen')}${p.audience?`<br>${esc(p.audience)}`:''}</dd>
+      <dt>Key message</dt><dd>${esc(p.message)||m('Missing')}</dd>
+      <dt>Channels</dt><dd>${p.channels.map(esc).join(', ')||m('Not chosen')}</dd>
+      <dt>Budget</dt><dd>${num(p.budget)>0?euro(p.budget):m('Missing')}</dd>
+      <dt>Work due</dt><dd>${fmtDate(p.due)||m('Missing')}</dd>
+      <dt>Must-haves</dt><dd>${esc(p.mandatories)||m('None listed')}</dd>
+      <dt>Check-ins</dt><dd>${ci||m('None')}</dd>
+      <dt>Sign-off</dt><dd>${esc(c.owner)||m('Not named')}</dd>
+    </dl>`;
+}
+
+/* ---------- Render: brand side ---------- */
+function renderBrand(){
+  const e=evaluate(S);
   const names={S:'Specific',M:'Measurable',A:'Achievable',R:'Relevant',T:'Time-bound'};
   $('smartMeter').innerHTML=Object.entries(e.sm.parts).map(([k,ok])=>`<div class="letter ${ok?'ok':''}"><b>${k}</b><span>${names[k]}</span></div>`).join('');
   $('smartScore').textContent=e.sm.score+'/5';
   $('smartWarns').innerHTML = e.sm.warnings.length ? e.sm.warnings.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="good">SMART goal. The agency knows exactly what success means.</li>';
-}
-function renderVpc(e){
   $('vpc').innerHTML=e.v.map(c=>`<div class="col"><h4>${c.col}</h4><ul>${c.items.map(i=>`<li class="${i.ok?'ok':''}"><i>${i.ok?'✓':'!'}</i>${esc(i.label)}</li>`).join('')}</ul></div>`).join('');
-}
-function renderControl(e){
-  $('controlWarns').innerHTML = e.ct.warnings.length ? e.ct.warnings.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="good">KPIs and check-ins agreed. Both sides can track progress.</li>';
-}
-function renderResult(e){
-  const s=e.score, col = s>=70?'var(--ok)':s>=40?'var(--warn)':'var(--bad)';
-  $('ring').style.setProperty('--p',s); $('ring').style.setProperty('--c',col);
-  $('ringScore').textContent=s;
+  $('controlWarns').innerHTML = e.ct.warnings.length ? e.ct.warnings.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="good">KPI source and check-ins agreed. Both sides can track progress.</li>';
+  $('kpiEcho').textContent = S.goal.kpi || 'not chosen yet';
+
+  const s=e.score, col=s>=70?'var(--ok)':s>=40?'var(--warn)':'var(--bad)';
+  $('ring').style.setProperty('--p',s); $('ring').style.setProperty('--c',col); $('ringScore').textContent=s;
   const bar=(l,v,m)=>`<div><div class="l"><span>${l}</span><b>${Math.round(v)}/${m}</b></div><div class="track"><div style="width:${v/m*100}%"></div></div></div>`;
-  $('breakdown').innerHTML = bar('Goals: SMART',e.smartPts,40)+bar('Plan: Agency view (VPC)',e.vpcPts,30)+bar('Control: KPIs & check-ins',e.ct.pts,30);
+  $('breakdown').innerHTML = bar('Goals: SMART',e.smartPts,40)+bar('Plan: Agency view',e.vpcPts,30)+bar('Control: KPI & check-ins',e.ct.pts,30);
   $('critical').innerHTML=e.critical.map(c=>`<li class="${c.ok?'ok':'no'}"><i>${c.ok?'✓':'✗'}</i>${c.label}</li>`).join('');
   $('questions').innerHTML = e.qs.length ? e.qs.map(q=>`<li>${esc(q)}</li>`).join('') : '<li>None. The agency has what it needs.</li>';
+  $('briefDoc').innerHTML = briefHTML(S, `Campaign brief · Round ${S.round} · Clarity ${s}/100`);
+  $('roundTag').textContent = `· Round ${S.round}`;
+  $('simBtn').classList.toggle('hide', !S.demo);
+  $('roundNote').classList.toggle('hide', S.round<2);
+  $('roundNote').textContent = `Round ${S.round}: fix what the Mirror flagged, then re-send.`;
 
-  // sign-off is only possible when critical checks pass
-  ['brand','agency'].forEach(k=>{ const el=$('s_'+k); el.disabled=!e.critOk; el.checked=e.critOk && S.sign[k]; });
-  const signed = e.critOk && S.sign.brand && S.sign.agency;
-  const st=$('status');
-  if(!e.critOk){ st.className='status no no-print'; st.textContent=`Not ready to send: ${e.critical.filter(c=>!c.ok).length} critical check(s) failing.`; $('signHint').textContent='Sign-off unlocks when all critical checks pass.'; }
-  else if(!signed){ st.className='status mid no-print'; st.textContent='Checks pass. Waiting for both sides to agree.'; $('signHint').textContent=''; }
-  else { st.className='status ok no-print'; st.textContent='✓ Ready to send. Both sides agreed.'; $('signHint').textContent=''; }
-  $('fixedBtn').style.display = S.example ? '' : 'none';
-
-  // one-page brief
-  const g=S.goal,p=S.plan,c=S.control;
-  const m = t => `<span class="missing">${t}</span>`;
-  const kpiRows = c.kpis.filter(k=>k.name||k.source||k.target).map(k=>`<tr><td>${esc(k.name)||m('?')}</td><td>${esc(k.source)||m('not set')}</td><td>${esc(k.target)||m('?')}</td></tr>`).join('');
-  const ci = c.checkins.filter(validDate).map(fmtDate).join(' · ');
-  $('briefDoc').innerHTML = `
-    <div class="kicker">Campaign brief · ${signed?'Agreed':'Draft'} · Clarity ${s}/100</div>
-    <h2>${esc(g.text)||m('No goal yet')}</h2>
-    <dl>
-      <dt>Goal metric</dt><dd>${esc(g.metric)||m('Missing')}</dd>
-      <dt>From → to</dt><dd>${num(g.baseline)!==null?esc(g.baseline):m('?')} → ${num(g.target)!==null?esc(g.target):m('?')}</dd>
-      <dt>Achieved by</dt><dd>${fmtDate(g.deadline)||m('No deadline')}</dd>
-      <dt>Why it matters</dt><dd>${esc(g.why)||m('Missing')}</dd>
-      <dt>Audience</dt><dd>${esc(p.audience)||m('Missing')}</dd>
-      <dt>Key message</dt><dd>${esc(p.message)||m('Missing')}</dd>
-      <dt>Channels</dt><dd>${p.channels.map(esc).join(', ')||m('Not chosen')}</dd>
-      <dt>Budget</dt><dd>${num(p.budget)>0?'€'+Number(p.budget).toLocaleString('en-GB'):m('Missing')}</dd>
-      <dt>Work due</dt><dd>${fmtDate(p.due)||m('Missing')}</dd>
-      <dt>Must-haves</dt><dd>${esc(p.mandatories)||m('None listed')}</dd>
-      <dt>KPIs</dt><dd>${kpiRows?`<table><tr><th>KPI</th><th>Measured in</th><th>Target</th></tr>${kpiRows}</table>`:m('None')}</dd>
-      <dt>Check-ins</dt><dd>${ci||m('None')}</dd>
-      <dt>Sign-off</dt><dd>${esc(c.owner)||m('Not named')}${signed?' · Brand ✓ · Agency ✓':''}</dd>
-    </dl>`;
-}
-function renderPill(e){
-  $('pillScore').textContent=e.score;
-  if(lastScore!==null && e.score!==lastScore){
-    const d=e.score-lastScore, el=$('pillDelta');
+  $('pillScore').textContent=s;
+  if(lastScore!==null && s!==lastScore){
+    const d=s-lastScore, el=$('pillDelta');
     el.textContent=(d>0?'+':'')+d; el.style.color=d>0?'var(--ok)':'var(--bad)';
-    el.classList.add('show'); clearTimeout(renderPill.t); renderPill.t=setTimeout(()=>el.classList.remove('show'),1500);
+    el.classList.add('show'); clearTimeout(renderBrand.t); renderBrand.t=setTimeout(()=>el.classList.remove('show'),1500);
   }
-  lastScore=e.score;
-}
-function renderAll(){
-  const e=evaluate();
-  renderSmart(e); renderVpc(e); renderControl(e); renderResult(e); renderPill(e);
+  lastScore=s;
 }
 
-/* ---------- Form binding ---------- */
-function buildDynamic(){
+/* ---------- Brand form binding ---------- */
+function buildBrand(){
+  $('g_kpi').innerHTML='<option value="">Choose a KPI…</option>'+KPIS.map(k=>`<option>${k}</option>`).join('');
+  $('p_seg').innerHTML='<option value="">Choose an audience…</option>'+SEGMENTS.map(k=>`<option>${k}</option>`).join('');
   $('channels').innerHTML=CHANNELS.map(c=>`<span class="chip" data-ch="${c}">${c}</span>`).join('');
-  $('kpis').innerHTML='<h3>KPIs</h3><p class="src" style="margin:0 0 8px">What you will measure, where the number comes from, and the target.</p>'+
-    S.control.kpis.map((k,i)=>`<div class="kpi"><div class="t">KPI ${i+1}${i===0?'':' (optional)'}</div>
-      <label for="k${i}n">KPI</label><input type="text" id="k${i}n" data-k="control.kpis.${i}.name" placeholder="${i===0?'e.g. Unprompted awareness 18–24':'e.g. Video completion rate'}">
-      <div class="row"><div><label for="k${i}s">Measured in</label><input type="text" id="k${i}s" data-k="control.kpis.${i}.source" placeholder="${i===0?'e.g. Brand tracker':'e.g. TikTok Ads Manager'}"></div>
-      <div><label for="k${i}t">Target</label><input type="text" id="k${i}t" data-k="control.kpis.${i}.target" placeholder="${i===0?'e.g. 20%':'e.g. 25%'}"></div></div></div>`).join('');
 }
-function fillForm(){
-  document.querySelectorAll('[data-k]').forEach(el=>{ el.value=getK(el.dataset.k)??''; });
+function fillBrand(){
+  document.querySelectorAll('[data-k]').forEach(el=>{ el.value=getK(S,el.dataset.k)??''; });
   document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on',S.plan.channels.includes(ch.dataset.ch)));
 }
-document.addEventListener('input',ev=>{
-  const k=ev.target.dataset?.k; if(!k) return;
-  setK(k,ev.target.value); save(); renderAll();
-});
+function onField(ev){
+  const t=ev.target;
+  if(t.dataset?.k){ setK(S,t.dataset.k,t.value); save(); renderBrand(); $('shareOut').classList.add('hide'); }
+  if(t.dataset?.a && A){ A[t.dataset.a]=t.value; }
+}
+document.addEventListener('input',onField);
+document.addEventListener('change',onField);
 document.addEventListener('click',ev=>{
   const ch=ev.target.closest('.chip');
-  if(ch){ const c=ch.dataset.ch, a=S.plan.channels; const i=a.indexOf(c); i>=0?a.splice(i,1):a.push(c); ch.classList.toggle('on'); save(); renderAll(); }
+  if(ch){ const c=ch.dataset.ch, a=S.plan.channels, i=a.indexOf(c); i>=0?a.splice(i,1):a.push(c); ch.classList.toggle('on'); save(); renderBrand(); }
   const st=ev.target.closest('[data-go]'); if(st) go(st.dataset.go);
 });
-['brand','agency'].forEach(k=>$('s_'+k).addEventListener('change',e=>{ S.sign[k]=e.target.checked; save(); renderAll(); }));
 
 /* ---------- Navigation ---------- */
-function go(id){
-  current=id;
+function show(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  const inFlow=id!=='start';
+  window.scrollTo(0,0);
+}
+function go(id){
+  show(id);
+  const idx=ORDER.indexOf(id), inFlow=idx>=0;
   $('steps').style.display=inFlow?'flex':'none';
   $('pill').style.display=inFlow?'flex':'none';
-  $('nav').style.display=inFlow&&id!=='result'?'block':'none';
-  const idx=ORDER.indexOf(id);
+  $('nav').style.display=inFlow&&id!=='send'?'block':'none';
+  $('sideTag').className='side'; $('sideTag').textContent='Brand';
   document.querySelectorAll('.steps button').forEach((b,i)=>{ b.classList.toggle('on',i===idx); b.classList.toggle('done',i<idx); });
   $('backBtn').onclick=()=>go(idx<=0?'start':ORDER[idx-1]);
-  $('nextBtn').textContent = id==='control' ? 'See result' : 'Next';
+  $('nextBtn').textContent = id==='control' ? 'Review & send' : 'Next';
   $('nextBtn').onclick=()=>go(ORDER[idx+1]);
-  $('resumeWrap').style.display = (id==='start' && (S.goal.text||S.plan.audience)) ? 'grid' : 'none';
-  window.scrollTo(0,0);
-  renderAll();
+  $('resumeWrap').classList.toggle('hide', !(id==='start' && (S.goal.text||S.plan.audience)));
+  renderBrand();
 }
-function reset(data){ S=JSON.parse(JSON.stringify(data)); save(); lastScore=null; buildDynamic(); fillForm(); }
-function newBrief(){ reset(blank()); go('goals'); }
-function loadExample(){ reset(BAD_EXAMPLE); go('goals'); toast('Bad example loaded. Fix it step by step and watch the score.'); }
-function loadFixed(){ reset(FIXED_EXAMPLE); lastScore=evaluate().score; go('result'); toast('This is the same brief, fixed.'); }
+function home(){ history.replaceState(null,'',baseUrl()); go('start'); }
+function setBrief(data){ S=JSON.parse(JSON.stringify(data)); save(); lastScore=null; fillBrand(); }
+function newBrief(){ setBrief(blank()); go('goals'); }
 
-function briefText(){
-  const g=S.goal,p=S.plan,c=S.control,e=evaluate();
-  const L=[`CAMPAIGN BRIEF (Brief Clarity ${e.score}/100)`,'',
-    `GOAL: ${g.text||'-'}`,`Metric: ${g.metric||'-'}`,`From ${g.baseline||'?'} to ${g.target||'?'} by ${fmtDate(g.deadline)||'?'}`,`Why: ${g.why||'-'}`,'',
-    `AUDIENCE: ${p.audience||'-'}`,`MESSAGE: ${p.message||'-'}`,`CHANNELS: ${p.channels.join(', ')||'-'}`,
-    `BUDGET: ${num(p.budget)>0?'€'+Number(p.budget).toLocaleString('en-GB'):'-'}`,`WORK DUE: ${fmtDate(p.due)||'-'}`,`MUST-HAVES: ${p.mandatories||'-'}`,'',
-    'KPIs:',...c.kpis.filter(k=>k.name).map(k=>`- ${k.name}: target ${k.target||'?'} (measured in ${k.source||'?'})`),
-    `CHECK-INS: ${c.checkins.filter(validDate).map(fmtDate).join(', ')||'-'}`,`SIGN-OFF: ${c.owner||'-'}`];
-  if(e.qs.length) L.push('','OPEN QUESTIONS:',...e.qs.map(q=>'- '+q));
-  return L.join('\n');
+/* ---------- Brand → agency ---------- */
+function makeShare(){
+  const url=baseUrl()+'#b='+enc(briefOnly(S));
+  $('shareLink').value=url; $('shareOut').classList.remove('hide');
+  toast('Link ready. Copy it and send it to the agency.');
 }
-function copyBrief(){
-  const t=briefText();
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Brief copied')).catch(()=>{
-    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Brief copied');
+function simulateAgency(){
+  const b=briefOnly(S);
+  openMirror({b, a:simulate(b)});
+  toast('Simulated agency answered the blind quiz.');
+}
+
+/* ---------- Agency side ---------- */
+function openAgency(b){
+  B=b; A={goal:'',kpi:'',target:'',deadline:'',segment:'',budget:'',conf:{},job:'',pains:[],painText:'',gains:[],gainText:''};
+  show('agency');
+  ['steps','pill'].forEach(i=>$(i).style.display='none'); $('nav').style.display='none';
+  $('sideTag').className='side agency'; $('sideTag').textContent='Agency';
+  $('agRead').classList.remove('hide'); $('agQuiz').classList.add('hide'); $('agDone').classList.add('hide');
+  $('agBrief').innerHTML=briefHTML(b, `Brief from the brand · Round ${b.round||1}`);
+}
+function confRow(k){ return `<div class="conf" data-conf="${k}">How sure? ${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}</div>`; }
+function startQuiz(){
+  $('agRead').classList.add('hide'); $('agQuiz').classList.remove('hide'); window.scrollTo(0,0);
+  const opts=goalOptions(B);
+  $('quiz').innerHTML = `
+    <div class="q"><label>1. What is the main goal?</label><div class="opts">${opts.map((o,i)=>`<label class="opt"><input type="radio" name="qgoal" value="${esc(o)}"> <span>${esc(o)}</span></label>`).join('')}</div>${confRow('goal')}</div>
+    <div class="q"><label for="q_kpi">2. Primary KPI</label><select id="q_kpi" data-a="kpi"><option value="">Choose…</option>${KPIS.map(k=>`<option>${k}</option>`).join('')}</select>${confRow('kpi')}</div>
+    <div class="q"><label for="q_t">3. Target number</label><input type="number" id="q_t" data-a="target" inputmode="decimal" placeholder="e.g. 20">${confRow('target')}</div>
+    <div class="q"><label for="q_d">4. Deadline</label><input type="date" id="q_d" data-a="deadline">${confRow('deadline')}</div>
+    <div class="q"><label for="q_s">5. Audience</label><select id="q_s" data-a="segment"><option value="">Choose…</option>${SEGMENTS.map(k=>`<option>${k}</option>`).join('')}</select>${confRow('segment')}</div>
+    <div class="q"><label for="q_b">6. Budget (€)</label><input type="number" id="q_b" data-a="budget" inputmode="numeric" placeholder="e.g. 40000">${confRow('budget')}</div>`;
+  $('pains').innerHTML=PAINS.map(p=>`<label><input type="checkbox" data-list="pains" value="${p}"> ${p}</label>`).join('');
+  $('gains').innerHTML=GAINS.map(p=>`<label><input type="checkbox" data-list="gains" value="${p}"> ${p}</label>`).join('');
+  $('a_job').value='';
+}
+document.addEventListener('click',ev=>{
+  const cb=ev.target.closest('.conf button'); if(cb && A){ const row=cb.parentElement; A.conf[row.dataset.conf]=+cb.dataset.n; row.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===cb)); }
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target; if(!A) return;
+  if(t.name==='qgoal'){ A.goal=t.value; document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.querySelector('input').checked)); }
+  if(t.dataset.list){ const l=A[t.dataset.list]; t.checked?l.push(t.value):l.splice(l.indexOf(t.value),1); }
+});
+function finishQuiz(){
+  const missing=['goal','kpi','target','deadline','segment','budget'].filter(k=>!A[k]);
+  const noConf=['goal','kpi','target','deadline','segment','budget'].filter(k=>!A.conf[k]);
+  if(missing.length && !confirm(`You left ${missing.length} answer(s) empty. That will count as "not understood". Send anyway?`)) return;
+  if(noConf.length) noConf.forEach(k=>A.conf[k]=1);
+  const url=baseUrl()+'#r='+enc({b:B,a:A});
+  $('returnLink').value=url; $('returnOpen').href=url;
+  $('agQuiz').classList.add('hide'); $('agDone').classList.remove('hide'); window.scrollTo(0,0);
+}
+
+/* ---------- Mirror ---------- */
+let M=null;
+function openMirror(data){
+  M=data; const {b,a}=data, r=align(b,a);
+  show('mirror');
+  ['steps','pill'].forEach(i=>$(i).style.display='none'); $('nav').style.display='none';
+  $('sideTag').className='side'; $('sideTag').textContent='Brand';
+  $('mRound').textContent=`Round ${b.round||1} · ${r.total-r.mism} of ${r.total} answers match.`;
+  $('mAlign').textContent=r.pct+'%';
+  $('mAlign').style.color = r.pct===100?'var(--ok)':r.pct>=50?'var(--warn)':'var(--bad)';
+  $('mRisk').textContent = r.risk===null ? '?' : euro(r.risk);
+  $('mRisk').style.color = r.risk ? 'var(--bad)' : 'var(--ok)';
+  $('mRiskNote').innerHTML = r.risk===null
+    ? 'No budget in the brief, so the money at risk can\'t even be calculated.'
+    : `€ at risk = budget ${euro(b.plan.budget)} × ${r.mism}/${r.total} mismatches × 0.33. Marketers estimate about a third of budget is wasted because of poor briefs (IPA BetterBriefs, 2021).`;
+  const agreed=r.pct===100;
+  $('mStatus').className='status '+(agreed?'ok':'no');
+  $('mStatus').textContent = agreed ? '✓ Agreed. Brand and agency read the brief the same way. Work can start.' : `Not agreed: ${r.mism} mismatch(es). "Agreed" unlocks at 100% alignment. Fix the brief and re-send.`;
+  $('mRows').innerHTML=r.rows.map(x=>`<div class="mrow ${x.match?'ok':''}">
+      <div class="h"><span>${x.label}</span><span>${x.match?'✓ Match':'✗ Mismatch'}</span></div>
+      <div class="cols"><div><small>Brand said</small>${x.brand?esc(x.brand):'<span class="missing">Not in brief</span>'}</div>
+      <div><small>Agency · ${x.conf}/5 sure</small>${x.agency?esc(x.agency):'<span class="missing">No answer</span>'}</div></div>
+      ${!x.match&&x.conf>=4?'<div class="flag">⚠ Confident but wrong: the agency would start work on this.</div>':''}
+      ${!x.match?`<div class="fix">Fix: ${esc(x.fix)}</div>`:''}</div>`).join('');
+  const list=(t,arr,extra)=>`<p style="margin:8px 0 4px"><b>${t}</b></p>${arr.length||extra?`<ul style="margin:0;padding-left:20px">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}${extra?`<li><i>"${esc(extra)}"</i></li>`:''}</ul>`:'<p class="src" style="margin:0">Nothing.</p>'}`;
+  $('mVpc').innerHTML = `<p style="margin:0"><b>Their job with this brief:</b> ${esc(a.job)||'<span class="missing">not stated</span>'}</p>`+list('Pains: missing or unclear',a.pains,a.painText)+list('Gains: what would help',a.gains,a.gainText);
+  $('mActions').innerHTML = agreed
+    ? `<button class="btn" onclick="copyText(briefText(M.b))">Copy agreed brief</button><button class="btn ghost" onclick="window.print()">Print / save as PDF</button>`
+    : `<button class="btn" onclick="fixBrief()">Fix the brief (round ${(b.round||1)+1})</button>${S.demo?'<button class="btn ghost" onclick="demoFixed()">Demo shortcut: load the fixed brief</button>':''}`;
+}
+function fixBrief(){
+  const demo=S.demo; history.replaceState(null,'',baseUrl());
+  setBrief({...JSON.parse(JSON.stringify(M.b)), round:(M.b.round||1)+1, demo});
+  go('goals'); toast('Fix the red items, then re-send to the agency.');
+}
+function demoFixed(){ history.replaceState(null,'',baseUrl()); setBrief(FIXED_EXAMPLE); go('send'); toast('Same brief, fixed. Now simulate the agency again.'); }
+function demoMode(){
+  setBrief(BAD_EXAMPLE);
+  const b=briefOnly(S);
+  openMirror({b, a:simulate(b)});
+  toast('Demo: a bad brief + simulated agency answers.');
+}
+
+/* ---------- Copy ---------- */
+function briefText(b){
+  const g=b.goal,p=b.plan,c=b.control;
+  return [`CAMPAIGN BRIEF (round ${b.round||1})`,'',`GOAL: ${g.text||'-'}`,`KPI: ${g.kpi||'-'} (measured in ${c.source||'?'})`,
+    `From ${g.baseline||'?'} to ${g.target||'?'} by ${fmtDate(g.deadline)||'?'}`,`Why: ${g.why||'-'}`,'',
+    `AUDIENCE: ${p.segment||'-'}${p.audience?' / '+p.audience:''}`,`MESSAGE: ${p.message||'-'}`,`CHANNELS: ${p.channels.join(', ')||'-'}`,
+    `BUDGET: ${num(p.budget)>0?euro(p.budget):'-'}`,`WORK DUE: ${fmtDate(p.due)||'-'}`,`MUST-HAVES: ${p.mandatories||'-'}`,
+    `CHECK-INS: ${c.checkins.filter(validDate).map(fmtDate).join(', ')||'-'}`,`SIGN-OFF: ${c.owner||'-'}`].join('\n');
+}
+function copyText(t){
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied')).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied');
   });
 }
-function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2400); }
+function copyField(id){ copyText($(id).value); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2600); }
 
-buildDynamic(); fillForm(); go('start');
+/* ---------- Routing by link ---------- */
+function route(){
+  const h=location.hash;
+  try{
+    if(h.startsWith('#b=')) return openAgency(dec(h.slice(3)));
+    if(h.startsWith('#r=')) return openMirror(dec(h.slice(3)));
+  }catch(e){ toast('This link looks broken. Ask for a new one.'); }
+  go('start');
+}
+window.addEventListener('hashchange',route);
+buildBrand(); fillBrand(); route();
 </script>
 </body>
 </html>
