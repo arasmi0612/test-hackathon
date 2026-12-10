@@ -1041,7 +1041,7 @@ function align(b,a){
       fix:tB===null?'Add a target number to the goal.':'The agency took away a different target. Put the number in the goal sentence too.',field:'g_target'},
     {k:'segment',label:'Audience',brand:p.segment,agency:a.segment,conf:conf.segment||0,
       status:!p.segment?'missing':a.segment===p.segment?(p.segment==='Everyone'?'vague':'match'):'mismatch',
-      fix:!p.segment?'Choose one primary audience, so the agency doesn't have to guess who it is for.':'The agency understood a different audience. Describe who, where and their habits.',field:p.segment?'p_aud':'p_seg'},
+      fix:!p.segment?'Choose one primary audience, so the agency does not have to guess who it is for.':'The agency understood a different audience. Describe who, where and their habits.',field:p.segment?'p_aud':'p_seg'},
     {k:'prio',label:'Top priority',brand:prioLabel((b.priorities||[])[0]),agency:prioLabel((a.prios||[])[0]),
       status:!(b.priorities||[]).length?'missing':(a.prios||[])[0]===b.priorities[0]?'match':'mismatch',
       fix:`Say plainly what matters most (${prioLabel((b.priorities||[])[0])||'your #1'}) in "Why it matters".`,field:'g_why'},
