@@ -14,6 +14,8 @@ Build partner brief for Claude: the challenge (M2, Topic 07 Entrepreneurial Plan
 - Saving crashed the app in the preview window, where browser storage is blocked → saving now fails quietly (this also protects phones in private browsing).
 - The first automatic check of the live site never ran (a `?` in the URL broke the shell command) → fixed the command and confirmed the live page by hand.
 - On a phone, the SMART meter sat below the form → moved it above the inputs so it's visible while typing.
+- The Mirror's fix texts used wording from the demo example (e.g. 'Replace "this year"…'), which was wrong for real briefs → all fix texts are now generic and split into "missing from the brief" vs "agency read it differently".
+- When no budget was stated, the unknown € at risk ("?") showed in green → it now shows as an orange warning.
 - Labels wrapped on small screens ("Time-bound", "Agency understood · sure 4/5") → shortened them and made the text smaller.
 
 ## Course theory used, where it shows, how it changes the output
