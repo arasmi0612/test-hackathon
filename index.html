@@ -865,7 +865,7 @@ function today(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
 function fmtDate(d){ const t=validDate(d); return t? t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''; }
 const euro = n => '€'+Math.round(n).toLocaleString('en-GB');
 function getK(obj,path){ return path.split('.').reduce((o,k)=>o?.[k], obj); }
-function setK(obj,path,val){ const ks=path.split('.'); let o=obj; ks.slice(0,-1).forEach(k=>o=o[k]); o[ks.at(-1)]=val; }
+function setK(obj,path,val){ const ks=path.split('.'); let o=obj; ks.slice(0,-1).forEach(k=>o=o[k]); o[ks[ks.length-1]]=val; }
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const baseUrl = () => location.href.split('#')[0];
@@ -1456,7 +1456,7 @@ function xrayAnalyse(text){
   }
   html+=esc(text.slice(last));
   const lc=text.toLowerCase(), b=blank();
-  const sentences=text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').split(/(?<=[.!?\n])\s+/).map(s=>s.trim()).filter(Boolean);
+  const sentences=text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/([.!?\n])\s+/g,'$1\u0000').split('\u0000').map(s=>s.trim()).filter(Boolean);
   const goalS=sentences.find(s=>words(s)>=5 && /\b(make|increase|grow|raise|drive|boost|launch|want|need|get|reach|sell)\b/i.test(s))
     || [...sentences].sort((p,q)=>words(q)-words(p))[0] || '';
   b.goal.text=goalS.replace(/^(hey|hi|hello)\b[^a-z]*team\W*/i,'').replace(/^we (need|want) (a|an)?\s*/i,'').replace(/^./,c=>c.toUpperCase()).slice(0,220);
