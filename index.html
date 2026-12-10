@@ -1,11 +1,610 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello from Aras</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BriefCheck: agree on the brief before work starts</title>
+<style>
+  :root{
+    --ink:#16202c; --muted:#5b6675; --line:#e2e6ec; --bg:#f6f7f9; --card:#fff;
+    --brand:#2b4cdb; --brand-soft:#e8edff;
+    --ok:#14804a; --ok-soft:#e3f5ea; --warn:#b4560b; --warn-soft:#fff1e3; --bad:#c0262d; --bad-soft:#fde8e8;
+    --r:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+  .bar{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{font-weight:800;font-size:18px;letter-spacing:-.02em;cursor:pointer}
+  .logo span{color:var(--brand)}
+  .score-pill{display:none;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .score-pill b{font-size:18px;color:var(--ink);min-width:2.2em;text-align:right}
+  .score-pill .delta{font-weight:700;font-size:13px;opacity:0;transition:opacity .3s}
+  .score-pill .delta.show{opacity:1}
+  .steps{max-width:760px;margin:0 auto;display:none;padding:0 8px 8px;gap:4px}
+  .steps button{flex:1;border:0;background:none;padding:6px 2px 8px;font:inherit;font-size:12px;color:var(--muted);border-bottom:3px solid var(--line);cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+  .steps button b{display:block;font-size:13px}
+  .steps button.on{color:var(--brand);border-color:var(--brand);font-weight:700}
+  .steps button.done{border-color:#9fb0f0}
+  main{max-width:760px;margin:0 auto;padding:16px 16px 96px}
+  .screen{display:none}
+  .screen.on{display:block}
+  h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:8px 0 12px}
+  h2{font-size:22px;margin:4px 0 4px;letter-spacing:-.01em}
+  h3{font-size:15px;margin:0 0 8px}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+  .lead{color:var(--muted);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+  .stat .n{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .stat .t{font-size:13px;color:var(--muted);margin-top:6px}
+  .stat.full{grid-column:1/-1}
+  .src{font-size:12px;color:var(--muted)}
+  .how{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+  .how li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+  .how .num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;display:grid;place-items:center}
+  label{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+  label small{font-weight:400;color:var(--muted)}
+  input[type=text],input[type=number],input[type=date],textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfd5dd;border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:72px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row label{margin-top:10px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:700;padding:12px 18px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;text-decoration:none}
+  .btn.ghost{background:#fff;color:var(--brand)}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .actions{display:grid;gap:10px;margin-top:16px}
+  .nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:9}
+  .nav .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;gap:10px}
+  .nav .btn{flex:1}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid #cfd5dd;border-radius:999px;padding:7px 12px;font-size:14px;background:#fff;cursor:pointer;user-select:none}
+  .chip.on{background:var(--brand-soft);border-color:var(--brand);color:var(--brand);font-weight:600}
+  /* SMART meter */
+  .smart{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 10px}
+  .letter{text-align:center;border-radius:10px;padding:8px 2px;background:var(--bad-soft);color:var(--bad);transition:.2s}
+  .letter b{display:block;font-size:20px;line-height:1.1}
+  .letter span{font-size:9px;text-transform:uppercase;letter-spacing:0;white-space:nowrap}
+  .letter.ok{background:var(--ok-soft);color:var(--ok)}
+  .meter-head{display:flex;justify-content:space-between;align-items:baseline}
+  .meter-head .big{font-size:22px;font-weight:800}
+  .warns{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+  .warns li{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--warn-soft);color:#7a3a06;border-left:3px solid var(--warn)}
+  .warns li.good{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+  /* VPC */
+  .vpc{display:grid;gap:10px}
+  .vpc .col h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .vpc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .vpc li{font-size:14px;display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:8px;background:var(--bad-soft);color:#7d1a1f}
+  .vpc li.ok{background:var(--ok-soft);color:var(--ok)}
+  .vpc li i{font-style:normal;font-weight:800;flex:none;width:16px}
+  .agency-tag{display:inline-block;font-size:11px;font-weight:700;background:#16202c;color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  /* KPI rows */
+  .kpi{border:1px dashed #cfd5dd;border-radius:10px;padding:4px 12px 12px;margin-bottom:10px}
+  .kpi .t{font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+  /* Result */
+  .gauge{display:flex;align-items:center;gap:16px}
+  .ring{--p:0;--c:var(--bad);width:104px;height:104px;border-radius:50%;flex:none;background:conic-gradient(var(--c) calc(var(--p)*1%),#eceff3 0);display:grid;place-items:center}
+  .ring div{width:80px;height:80px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;font-weight:800}
+  .breakdown{display:grid;gap:6px;font-size:14px;flex:1}
+  .breakdown .l{display:flex;justify-content:space-between}
+  .track{height:6px;background:#eceff3;border-radius:6px;overflow:hidden}
+  .track div{height:100%;background:var(--brand)}
+  .checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .checks li{font-size:14px;display:flex;gap:8px}
+  .checks li i{font-style:normal;font-weight:800;width:18px;flex:none}
+  .checks li.ok i{color:var(--ok)} .checks li.no i{color:var(--bad)}
+  .status{border-radius:var(--r);padding:12px 14px;font-weight:700;margin:0 0 14px}
+  .status.no{background:var(--bad-soft);color:var(--bad)}
+  .status.ok{background:var(--ok-soft);color:var(--ok)}
+  .status.mid{background:var(--warn-soft);color:var(--warn)}
+  .brief{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .brief h2{font-size:20px}
+  .brief dl{margin:12px 0 0;display:grid;grid-template-columns:130px 1fr;gap:8px 12px;font-size:14px}
+  .brief dt{font-weight:700;color:var(--muted)}
+  .brief dd{margin:0}
+  .brief .missing{color:var(--bad);font-style:italic}
+  .brief table{width:100%;border-collapse:collapse;font-size:13px}
+  .brief td,.brief th{border-bottom:1px solid var(--line);text-align:left;padding:5px 4px;vertical-align:top}
+  .qs{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px}
+  .sign label{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0}
+  .sign input{width:20px;height:20px}
+  .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20}
+  .toast.show{opacity:1}
+  .theory{font-size:13px;color:var(--muted);background:var(--brand-soft);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+  .theory b{color:var(--brand)}
+  @media (min-width:640px){
+    h1{font-size:36px}
+    .stats{grid-template-columns:1fr 1fr 1fr}
+    .stat.full{grid-column:auto}
+    .vpc{grid-template-columns:1fr 1fr 1fr}
+    .actions{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:420px){ .brief dl{grid-template-columns:1fr} .brief dt{margin-top:6px} }
+  @media print{
+    header,.nav,.no-print,.toast{display:none!important}
+    body{background:#fff}
+    main{padding:0}
+    .screen{display:none!important}
+    #result{display:block!important}
+    #result > *:not(#briefDoc){display:none!important}
+    .brief{border:0;padding:0}
+  }
+</style>
 </head>
 <body>
-  <h1>Hello from Aras</h1>
+<header>
+  <div class="bar">
+    <div class="logo" onclick="go('start')">Brief<span>Check</span></div>
+    <div class="score-pill" id="pill">Brief Clarity <b id="pillScore">0</b><span class="delta" id="pillDelta"></span></div>
+  </div>
+  <nav class="steps" id="steps">
+    <button data-go="goals"><b>1</b>Goals</button>
+    <button data-go="plan"><b>2</b>Plan</button>
+    <button data-go="control"><b>3</b>Control</button>
+    <button data-go="result"><b>✓</b>Result</button>
+  </nav>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="screen on" id="start">
+    <div class="kicker">For brand teams & agencies</div>
+    <h1>The brief nobody understood.</h1>
+    <p class="lead">Brand managers think their briefs are clear. Agencies don't. Work gets redone, deadlines slip, money is wasted. BriefCheck helps both sides agree on what a campaign must achieve, and how success will be measured, <b>before</b> work starts.</p>
+    <div class="stats">
+      <div class="stat"><div class="n">80%</div><div class="t">of marketers think they write good briefs</div></div>
+      <div class="stat"><div class="n" style="color:var(--bad)">10%</div><div class="t">of agencies agree</div></div>
+      <div class="stat full"><div class="n">⅓</div><div class="t">of marketing budget estimated wasted because of poor briefs</div></div>
+    </div>
+    <p class="src">Source: IPA BetterBriefs, 1,700+ marketers and agency staff in 70+ countries, 2021.</p>
+    <div class="actions">
+      <button class="btn" onclick="newBrief()">Start a brief</button>
+      <button class="btn ghost" onclick="loadExample()">Load a bad example brief</button>
+    </div>
+    <div class="actions" id="resumeWrap" style="display:none;grid-template-columns:1fr">
+      <button class="btn ghost" onclick="go('goals')">Continue my saved brief</button>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>How it works: Goals → Plan → Control</h3>
+      <ul class="how">
+        <li><span class="num">1</span><span><b>Goals.</b> Write the campaign goal and check it live against <b>SMART</b>.</span></li>
+        <li><span class="num">2</span><span><b>Plan.</b> Add audience, message, channels and budget. The <b>Agency view</b> (Value Proposition Canvas) shows what the agency still needs.</span></li>
+        <li><span class="num">3</span><span><b>Control.</b> Agree KPIs, where they're measured and when you'll check in.</span></li>
+        <li><span class="num">✓</span><span><b>Result.</b> Get a Brief Clarity Score, a one-page agreed brief and the questions the agency would ask.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- STEP 1 GOALS -->
+  <section class="screen" id="goals">
+    <div class="kicker">Step 1 of 3 · Goals</div>
+    <h2>What must the campaign achieve?</h2>
+    <p class="lead">Planning starts with the goal. Make it SMART so the agency knows what "success" means.</p>
+
+    <div class="card">
+      <div class="meter-head"><h3>SMART check</h3><span class="big" id="smartScore">0/5</span></div>
+      <div class="smart" id="smartMeter"></div>
+      <ul class="warns" id="smartWarns"></ul>
+    </div>
+    <div class="card">
+      <label for="g_text">Campaign goal <small>(one sentence)</small></label>
+      <textarea id="g_text" data-k="goal.text" placeholder="e.g. Increase brand awareness of our oat drink among 18–24 year-olds in Lithuania"></textarea>
+      <label for="g_metric">How will you measure it? <small>(the metric)</small></label>
+      <input type="text" id="g_metric" data-k="goal.metric" placeholder="e.g. % of 18–24s who name our brand unprompted">
+      <div class="row">
+        <div><label for="g_base">Today <small>(baseline)</small></label><input type="number" id="g_base" data-k="goal.baseline" placeholder="e.g. 12" inputmode="decimal"></div>
+        <div><label for="g_target">Target</label><input type="number" id="g_target" data-k="goal.target" placeholder="e.g. 20" inputmode="decimal"></div>
+      </div>
+      <label for="g_deadline">Achieved by</label>
+      <input type="date" id="g_deadline" data-k="goal.deadline">
+      <label for="g_why">Why does this matter for the business?</label>
+      <textarea id="g_why" data-k="goal.why" placeholder="e.g. 18–24s are our fastest-growing segment; awareness drives first trial in stores"></textarea>
+    </div>
+
+  </section>
+
+  <!-- STEP 2 PLAN -->
+  <section class="screen" id="plan">
+    <div class="kicker">Step 2 of 3 · Plan</div>
+    <h2>How will we get there?</h2>
+    <p class="lead">Give the agency what it needs to do the work. The Agency view shows what's still missing.</p>
+
+    <div class="card">
+      <label for="p_aud">Target audience <small>(who exactly?)</small></label>
+      <textarea id="p_aud" data-k="plan.audience" placeholder="e.g. 18–24 year-olds in Vilnius and Kaunas, students, buy coffee on the go, mostly on TikTok"></textarea>
+      <label for="p_msg">Single key message</label>
+      <input type="text" id="p_msg" data-k="plan.message" placeholder="e.g. Oat drink that tastes like a treat, not a compromise">
+      <label>Channels</label>
+      <div class="chips" id="channels"></div>
+      <div class="row">
+        <div><label for="p_budget">Budget <small>(€)</small></label><input type="number" id="p_budget" data-k="plan.budget" placeholder="e.g. 40000" inputmode="numeric"></div>
+        <div><label for="p_due">Agency delivery date</label><input type="date" id="p_due" data-k="plan.due"></div>
+      </div>
+      <label for="p_must">Must-haves <small>(logo, legal text, claims)</small></label>
+      <input type="text" id="p_must" data-k="plan.mandatories" placeholder="e.g. Logo end-frame, 'contains oats' allergen line">
+    </div>
+
+    <div class="card">
+      <h3>Agency view <span class="agency-tag">Value Proposition Canvas</span></h3>
+      <p class="src" style="margin:0 0 10px">The brief is a product, and the agency is its customer. Green = covered, red = the agency will have to guess.</p>
+      <div class="vpc" id="vpc"></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 CONTROL -->
+  <section class="screen" id="control">
+    <div class="kicker">Step 3 of 3 · Control</div>
+    <h2>How will we know it's working?</h2>
+    <p class="lead">Agree the KPIs, where the numbers come from, and when you check in, before any money is spent.</p>
+
+    <div class="card" id="kpis"></div>
+
+    <div class="card">
+      <h3>Check-in dates</h3>
+      <p class="src" style="margin:0">When brand and agency review results together (before the deadline).</p>
+      <div class="row">
+        <div><label for="c_1">Check-in 1</label><input type="date" id="c_1" data-k="control.checkins.0"></div>
+        <div><label for="c_2">Check-in 2</label><input type="date" id="c_2" data-k="control.checkins.1"></div>
+      </div>
+      <label for="c_owner">Who signs off on the brand side?</label>
+      <input type="text" id="c_owner" data-k="control.owner" placeholder="e.g. Brand Manager, Lumo">
+    </div>
+
+    <div class="card">
+      <h3>Control check</h3>
+      <ul class="warns" id="controlWarns"></ul>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="result">
+    <div class="kicker no-print">Result</div>
+    <h2 class="no-print">Brief Clarity Score</h2>
+    <div class="card no-print">
+      <div class="gauge">
+        <div class="ring" id="ring"><div id="ringScore">0</div></div>
+        <div class="breakdown" id="breakdown"></div>
+      </div>
+    </div>
+
+    <div class="status no no-print" id="status"></div>
+
+    <div class="card no-print">
+      <h3>Critical checks <small style="font-weight:400;color:var(--muted)">(all must pass to send)</small></h3>
+      <ul class="checks" id="critical"></ul>
+    </div>
+
+    <div class="card no-print">
+      <h3>Questions the agency would ask</h3>
+      <ol class="qs" id="questions"></ol>
+    </div>
+
+    <div class="brief" id="briefDoc"></div>
+
+    <div class="card no-print sign" style="margin-top:14px">
+      <h3>Agree before work starts</h3>
+      <label><input type="checkbox" id="s_brand"> Brand side agrees with this brief</label>
+      <label><input type="checkbox" id="s_agency"> Agency agrees with this brief</label>
+      <p class="src" id="signHint"></p>
+    </div>
+
+    <div class="actions no-print">
+      <button class="btn" onclick="copyBrief()">Copy brief</button>
+      <button class="btn ghost" onclick="window.print()">Print / save as PDF</button>
+    </div>
+    <div class="actions no-print" style="grid-template-columns:1fr">
+      <button class="btn ghost" id="fixedBtn" onclick="loadFixed()" style="display:none">Show the fixed version of the example</button>
+      <button class="btn ghost" onclick="if(confirm('Clear this brief and start over?'))newBrief()">Start a new brief</button>
+    </div>
+  </section>
+</main>
+
+<div class="nav" id="nav" style="display:none"><div class="in">
+  <button class="btn ghost" id="backBtn">Back</button>
+  <button class="btn" id="nextBtn">Next</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ORDER = ['goals','plan','control','result'];
+const CHANNELS = ['TikTok','Instagram','YouTube','Influencers','Outdoor (OOH)','In-store','Radio','Email'];
+const KEY = 'briefcheck.v1';
+
+function blank(){
+  return {
+    goal:{text:'',metric:'',baseline:'',target:'',deadline:'',why:''},
+    plan:{audience:'',message:'',channels:[],budget:'',due:'',mandatories:''},
+    control:{kpis:[{name:'',source:'',target:''},{name:'',source:'',target:''}],checkins:['',''],owner:''},
+    sign:{brand:false,agency:false},
+    example:false
+  };
+}
+// Fake brand "Lumo" (fictional oat drink), for demo only
+const BAD_EXAMPLE = {
+  goal:{text:'Make Gen Z love our brand this year',metric:'',baseline:'',target:'',deadline:'',why:''},
+  plan:{audience:'Gen Z',message:'',channels:['TikTok'],budget:'',due:'',mandatories:''},
+  control:{kpis:[{name:'Awareness',source:'',target:''},{name:'',source:'',target:''}],checkins:['',''],owner:''},
+  sign:{brand:false,agency:false}, example:true
+};
+const FIXED_EXAMPLE = {
+  goal:{text:'Increase unprompted brand awareness of Lumo oat drink among 18–24 year-olds in Lithuania',metric:'% of 18–24s in Lithuania who name Lumo unprompted (brand tracker)',baseline:'12',target:'20',deadline:'2027-06-30',why:'18–24s are the fastest-growing oat-drink buyers; awareness drives first trial in stores, supporting our +15% sales plan for 2027'},
+  plan:{audience:'18–24 year-olds in Vilnius and Kaunas, students and young workers who buy coffee on the go and spend 1h+ a day on TikTok',message:'Lumo tastes like a treat, not a compromise',channels:['TikTok','Influencers','In-store'],budget:'40000',due:'2027-02-15',mandatories:'Logo end-frame, allergen line "contains oats"'},
+  control:{kpis:[{name:'Unprompted awareness 18–24',source:'Quarterly brand tracker (Norstat panel)',target:'20%'},{name:'Video completion rate',source:'TikTok Ads Manager',target:'25%'}],checkins:['2027-03-31','2027-05-15'],owner:'Brand Manager, Lumo'},
+  sign:{brand:false,agency:false}, example:true
+};
+
+let S = load() || blank();
+let current = 'start';
+let lastScore = null;
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const words = s => (s||'').trim().split(/\s+/).filter(Boolean).length;
+const num = v => (v===''||v===null||v===undefined||isNaN(Number(v))) ? null : Number(v);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function validDate(d){ if(!d) return null; const t=new Date(d+'T00:00:00'); return isNaN(t)?null:t; }
+function today(){ const t=new Date(); t.setHours(0,0,0,0); return t; }
+function fmtDate(d){ const t=validDate(d); return t? t.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : ''; }
+function getK(path){ return path.split('.').reduce((o,k)=>o?.[k], S); }
+function setK(path,val){ const ks=path.split('.'); let o=S; ks.slice(0,-1).forEach(k=>o=o[k]); o[ks.at(-1)]=val; }
+
+/* ---------- THEORY 1: SMART ---------- */
+const VAGUE = ['love','awareness','buzz','engagement','better','more','viral','cool','famous','popular','improve','boost','grow','presence','relevant'];
+function smart(){
+  const g=S.goal, w=[];
+  const text=(g.text||'').toLowerCase();
+  const target=num(g.target), base=num(g.baseline);
+  const dl=validDate(g.deadline);
+
+  const S_ = words(g.text)>=6 && words(g.metric)>=2 && !/\b(everyone|everybody|all people)\b/.test(text);
+  if(!g.text.trim()) w.push('Write the goal in one sentence: what changes, for whom, where.');
+  else if(words(g.text)<6) w.push('Too short to be Specific. Say what changes, for whom and where.');
+  if(/\b(everyone|everybody|all people)\b/.test(text)) w.push('"Everyone" is not an audience. Who exactly?');
+  if(words(g.metric)<2) w.push('No metric. Name the one number that shows success (e.g. % aware, sales, sign-ups).');
+
+  const M = target!==null && target>0 && words(g.metric)>=2;
+  if(target===null || target<=0){
+    const vw = VAGUE.find(v=>new RegExp('\\b'+v).test(text));
+    w.push(vw ? `No number. How will you measure "${vw}"? Add a target.` : 'No number. What target proves success?');
+  }
+
+  let A = false;
+  if(base===null) w.push('No baseline. Without today\'s number nobody can judge if the target is achievable.');
+  else if(target!==null){
+    const pct = /%|percent/.test((g.metric||'').toLowerCase());
+    if(pct && target>100) w.push('A percentage target above 100% is not achievable.');
+    else if(base>0 && target/base>3) w.push(`Target is ${(target/base).toFixed(1)}× the baseline. Is that achievable with this budget?`);
+    else if(target<=base) w.push('Target is not higher than the baseline. Is this really a goal?');
+    else A = true;
+  }
+
+  const R = words(g.why)>=5;
+  if(!R) w.push('Not linked to the business. Why does this goal matter (sales, share, launch)?');
+
+  let T = false;
+  if(!dl){ w.push(/this year|soon|asap|next year/.test(text) ? '"This year" is not a deadline. Pick a date.' : 'No deadline. By when must this be achieved?'); }
+  else if(dl<=today()) w.push('The deadline is in the past.');
+  else T = true;
+
+  const parts={S:S_,M,A,R,T};
+  return {parts, score:Object.values(parts).filter(Boolean).length, warnings:w};
+}
+
+/* ---------- THEORY 2: Value Proposition Canvas (agency = customer) ---------- */
+function vpc(sm){
+  const p=S.plan, c=S.control;
+  const kpiOk = c.kpis.some(k=>k.name.trim()&&k.source.trim()&&k.target.toString().trim());
+  const checkOk = c.checkins.some(d=>validDate(d));
+  return [
+    {col:'Jobs the agency must do', items:[
+      {label:'Understand what success looks like', ok: sm.score>=4, q:'What exactly counts as success, and what number are we aiming for?'},
+      {label:'Know who to talk to', ok: words(p.audience)>=5, q:`Who exactly is the audience: age, place, habits?${/gen ?z/i.test(p.audience)&&words(p.audience)<5?' "Gen Z" alone is about 2 billion people.':''}`},
+      {label:'Know what to say', ok: words(p.message)>=4, q:'What is the one message people should remember?'},
+      {label:'Choose channels', ok: p.channels.length>0, q:'Which channels are in scope, or should we recommend them?'},
+    ]},
+    {col:'Pains (missing info)', items:[
+      {label:'Vague goal → work redone', ok: sm.parts.S && sm.parts.M, q:null},
+      {label:'Unknown budget', ok: num(p.budget)>0, q:'What is the budget, and does it include media or only production?'},
+      {label:'No delivery date', ok: !!validDate(p.due), q:'When do you need the work delivered?'},
+      {label:'Unclear who approves', ok: words(c.owner)>=1, q:'Who signs off the work on your side?'},
+    ]},
+    {col:'Gains (what makes it easy)', items:[
+      {label:'Clear KPI with a data source', ok: kpiOk, q:'How and where will results be measured: which tool or report?'},
+      {label:'Check-ins agreed upfront', ok: checkOk, q:'When do we review results together?'},
+      {label:'Business reason explained', ok: sm.parts.R, q:'Why does this campaign matter for the business right now?'},
+      {label:'Must-haves listed', ok: words(p.mandatories)>=2, q:'Any must-haves: logo, legal text, product claims?'},
+    ]},
+  ];
+}
+
+/* ---------- THEORY 3: Control ---------- */
+function control(){
+  const c=S.control, w=[]; let pts=0;
+  const dl=validDate(S.goal.deadline);
+  const complete = c.kpis.filter(k=>k.name.trim()&&k.source.trim()&&k.target.toString().trim());
+  c.kpis.forEach((k,i)=>{
+    if(!k.name.trim() && !k.source.trim() && !k.target.toString().trim()) return;
+    if(!k.source.trim()) w.push(`KPI ${i+1} has no source. Where will you read the number?`);
+    if(!k.target.toString().trim()) w.push(`KPI ${i+1} has no target value.`);
+    if(!k.name.trim()) w.push(`KPI ${i+1} has no name.`);
+  });
+  if(complete.length===0) w.push('No complete KPI yet. Add a name, a source and a target.');
+  if(complete.length>=1) pts+=14;
+  if(complete.length>=2) pts+=4;
+  const ci = c.checkins.map(validDate).filter(Boolean);
+  if(ci.length===0) w.push('No check-in dates. When will brand and agency review progress?');
+  if(ci.length>=1) pts+=6;
+  if(ci.length>=2) pts+=2;
+  if(dl && ci.some(d=>d>dl)) w.push('A check-in is after the goal deadline. Too late to change course.');
+  else if(dl && ci.length) pts+=4;
+  return {pts, max:30, warnings:w, complete:complete.length, checkins:ci.length};
+}
+
+/* ---------- Score ---------- */
+function evaluate(){
+  const sm=smart(), v=vpc(sm), ct=control();
+  const vItems=v.flatMap(c=>c.items);
+  const vOk=vItems.filter(i=>i.ok).length;
+  const smartPts=sm.score/5*40, vpcPts=vOk/vItems.length*30;
+  const score=Math.round(smartPts+vpcPts+ct.pts);
+  const critical=[
+    {label:'Goal is Measurable (metric + number)', ok:sm.parts.M},
+    {label:'Goal is Time-bound (future deadline)', ok:sm.parts.T},
+    {label:'Audience is defined', ok:words(S.plan.audience)>=5},
+    {label:'Budget is stated', ok:num(S.plan.budget)>0},
+    {label:'At least one KPI with source and target', ok:ct.complete>=1},
+    {label:'At least one check-in date', ok:ct.checkins>=1},
+    {label:'Brief Clarity Score is 70 or higher', ok:score>=70},
+  ];
+  const critOk=critical.every(c=>c.ok);
+  const qs=[...new Set(vItems.filter(i=>!i.ok&&i.q).map(i=>i.q))];
+  if(!sm.parts.A && sm.parts.M) qs.push('Where are we today, and is this target realistic for the budget?');
+  if(!sm.parts.T) qs.unshift('By when exactly must the result be achieved?');
+  return {sm,v,ct,score,smartPts,vpcPts,vOk,vTotal:vItems.length,critical,critOk,qs};
+}
+
+/* ---------- Render ---------- */
+function renderSmart(e){
+  const names={S:'Specific',M:'Measurable',A:'Achievable',R:'Relevant',T:'Time-bound'};
+  $('smartMeter').innerHTML=Object.entries(e.sm.parts).map(([k,ok])=>`<div class="letter ${ok?'ok':''}"><b>${k}</b><span>${names[k]}</span></div>`).join('');
+  $('smartScore').textContent=e.sm.score+'/5';
+  $('smartWarns').innerHTML = e.sm.warnings.length ? e.sm.warnings.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="good">SMART goal. The agency knows exactly what success means.</li>';
+}
+function renderVpc(e){
+  $('vpc').innerHTML=e.v.map(c=>`<div class="col"><h4>${c.col}</h4><ul>${c.items.map(i=>`<li class="${i.ok?'ok':''}"><i>${i.ok?'✓':'!'}</i>${esc(i.label)}</li>`).join('')}</ul></div>`).join('');
+}
+function renderControl(e){
+  $('controlWarns').innerHTML = e.ct.warnings.length ? e.ct.warnings.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="good">KPIs and check-ins agreed. Both sides can track progress.</li>';
+}
+function renderResult(e){
+  const s=e.score, col = s>=70?'var(--ok)':s>=40?'var(--warn)':'var(--bad)';
+  $('ring').style.setProperty('--p',s); $('ring').style.setProperty('--c',col);
+  $('ringScore').textContent=s;
+  const bar=(l,v,m)=>`<div><div class="l"><span>${l}</span><b>${Math.round(v)}/${m}</b></div><div class="track"><div style="width:${v/m*100}%"></div></div></div>`;
+  $('breakdown').innerHTML = bar('Goals: SMART',e.smartPts,40)+bar('Plan: Agency view (VPC)',e.vpcPts,30)+bar('Control: KPIs & check-ins',e.ct.pts,30);
+  $('critical').innerHTML=e.critical.map(c=>`<li class="${c.ok?'ok':'no'}"><i>${c.ok?'✓':'✗'}</i>${c.label}</li>`).join('');
+  $('questions').innerHTML = e.qs.length ? e.qs.map(q=>`<li>${esc(q)}</li>`).join('') : '<li>None. The agency has what it needs.</li>';
+
+  // sign-off is only possible when critical checks pass
+  ['brand','agency'].forEach(k=>{ const el=$('s_'+k); el.disabled=!e.critOk; el.checked=e.critOk && S.sign[k]; });
+  const signed = e.critOk && S.sign.brand && S.sign.agency;
+  const st=$('status');
+  if(!e.critOk){ st.className='status no no-print'; st.textContent=`Not ready to send: ${e.critical.filter(c=>!c.ok).length} critical check(s) failing.`; $('signHint').textContent='Sign-off unlocks when all critical checks pass.'; }
+  else if(!signed){ st.className='status mid no-print'; st.textContent='Checks pass. Waiting for both sides to agree.'; $('signHint').textContent=''; }
+  else { st.className='status ok no-print'; st.textContent='✓ Ready to send. Both sides agreed.'; $('signHint').textContent=''; }
+  $('fixedBtn').style.display = S.example ? '' : 'none';
+
+  // one-page brief
+  const g=S.goal,p=S.plan,c=S.control;
+  const m = t => `<span class="missing">${t}</span>`;
+  const kpiRows = c.kpis.filter(k=>k.name||k.source||k.target).map(k=>`<tr><td>${esc(k.name)||m('?')}</td><td>${esc(k.source)||m('not set')}</td><td>${esc(k.target)||m('?')}</td></tr>`).join('');
+  const ci = c.checkins.filter(validDate).map(fmtDate).join(' · ');
+  $('briefDoc').innerHTML = `
+    <div class="kicker">Campaign brief · ${signed?'Agreed':'Draft'} · Clarity ${s}/100</div>
+    <h2>${esc(g.text)||m('No goal yet')}</h2>
+    <dl>
+      <dt>Goal metric</dt><dd>${esc(g.metric)||m('Missing')}</dd>
+      <dt>From → to</dt><dd>${num(g.baseline)!==null?esc(g.baseline):m('?')} → ${num(g.target)!==null?esc(g.target):m('?')}</dd>
+      <dt>Achieved by</dt><dd>${fmtDate(g.deadline)||m('No deadline')}</dd>
+      <dt>Why it matters</dt><dd>${esc(g.why)||m('Missing')}</dd>
+      <dt>Audience</dt><dd>${esc(p.audience)||m('Missing')}</dd>
+      <dt>Key message</dt><dd>${esc(p.message)||m('Missing')}</dd>
+      <dt>Channels</dt><dd>${p.channels.map(esc).join(', ')||m('Not chosen')}</dd>
+      <dt>Budget</dt><dd>${num(p.budget)>0?'€'+Number(p.budget).toLocaleString('en-GB'):m('Missing')}</dd>
+      <dt>Work due</dt><dd>${fmtDate(p.due)||m('Missing')}</dd>
+      <dt>Must-haves</dt><dd>${esc(p.mandatories)||m('None listed')}</dd>
+      <dt>KPIs</dt><dd>${kpiRows?`<table><tr><th>KPI</th><th>Measured in</th><th>Target</th></tr>${kpiRows}</table>`:m('None')}</dd>
+      <dt>Check-ins</dt><dd>${ci||m('None')}</dd>
+      <dt>Sign-off</dt><dd>${esc(c.owner)||m('Not named')}${signed?' · Brand ✓ · Agency ✓':''}</dd>
+    </dl>`;
+}
+function renderPill(e){
+  $('pillScore').textContent=e.score;
+  if(lastScore!==null && e.score!==lastScore){
+    const d=e.score-lastScore, el=$('pillDelta');
+    el.textContent=(d>0?'+':'')+d; el.style.color=d>0?'var(--ok)':'var(--bad)';
+    el.classList.add('show'); clearTimeout(renderPill.t); renderPill.t=setTimeout(()=>el.classList.remove('show'),1500);
+  }
+  lastScore=e.score;
+}
+function renderAll(){
+  const e=evaluate();
+  renderSmart(e); renderVpc(e); renderControl(e); renderResult(e); renderPill(e);
+}
+
+/* ---------- Form binding ---------- */
+function buildDynamic(){
+  $('channels').innerHTML=CHANNELS.map(c=>`<span class="chip" data-ch="${c}">${c}</span>`).join('');
+  $('kpis').innerHTML='<h3>KPIs</h3><p class="src" style="margin:0 0 8px">What you will measure, where the number comes from, and the target.</p>'+
+    S.control.kpis.map((k,i)=>`<div class="kpi"><div class="t">KPI ${i+1}${i===0?'':' (optional)'}</div>
+      <label for="k${i}n">KPI</label><input type="text" id="k${i}n" data-k="control.kpis.${i}.name" placeholder="${i===0?'e.g. Unprompted awareness 18–24':'e.g. Video completion rate'}">
+      <div class="row"><div><label for="k${i}s">Measured in</label><input type="text" id="k${i}s" data-k="control.kpis.${i}.source" placeholder="${i===0?'e.g. Brand tracker':'e.g. TikTok Ads Manager'}"></div>
+      <div><label for="k${i}t">Target</label><input type="text" id="k${i}t" data-k="control.kpis.${i}.target" placeholder="${i===0?'e.g. 20%':'e.g. 25%'}"></div></div></div>`).join('');
+}
+function fillForm(){
+  document.querySelectorAll('[data-k]').forEach(el=>{ el.value=getK(el.dataset.k)??''; });
+  document.querySelectorAll('.chip').forEach(ch=>ch.classList.toggle('on',S.plan.channels.includes(ch.dataset.ch)));
+}
+document.addEventListener('input',ev=>{
+  const k=ev.target.dataset?.k; if(!k) return;
+  setK(k,ev.target.value); save(); renderAll();
+});
+document.addEventListener('click',ev=>{
+  const ch=ev.target.closest('.chip');
+  if(ch){ const c=ch.dataset.ch, a=S.plan.channels; const i=a.indexOf(c); i>=0?a.splice(i,1):a.push(c); ch.classList.toggle('on'); save(); renderAll(); }
+  const st=ev.target.closest('[data-go]'); if(st) go(st.dataset.go);
+});
+['brand','agency'].forEach(k=>$('s_'+k).addEventListener('change',e=>{ S.sign[k]=e.target.checked; save(); renderAll(); }));
+
+/* ---------- Navigation ---------- */
+function go(id){
+  current=id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  const inFlow=id!=='start';
+  $('steps').style.display=inFlow?'flex':'none';
+  $('pill').style.display=inFlow?'flex':'none';
+  $('nav').style.display=inFlow&&id!=='result'?'block':'none';
+  const idx=ORDER.indexOf(id);
+  document.querySelectorAll('.steps button').forEach((b,i)=>{ b.classList.toggle('on',i===idx); b.classList.toggle('done',i<idx); });
+  $('backBtn').onclick=()=>go(idx<=0?'start':ORDER[idx-1]);
+  $('nextBtn').textContent = id==='control' ? 'See result' : 'Next';
+  $('nextBtn').onclick=()=>go(ORDER[idx+1]);
+  $('resumeWrap').style.display = (id==='start' && (S.goal.text||S.plan.audience)) ? 'grid' : 'none';
+  window.scrollTo(0,0);
+  renderAll();
+}
+function reset(data){ S=JSON.parse(JSON.stringify(data)); save(); lastScore=null; buildDynamic(); fillForm(); }
+function newBrief(){ reset(blank()); go('goals'); }
+function loadExample(){ reset(BAD_EXAMPLE); go('goals'); toast('Bad example loaded. Fix it step by step and watch the score.'); }
+function loadFixed(){ reset(FIXED_EXAMPLE); lastScore=evaluate().score; go('result'); toast('This is the same brief, fixed.'); }
+
+function briefText(){
+  const g=S.goal,p=S.plan,c=S.control,e=evaluate();
+  const L=[`CAMPAIGN BRIEF (Brief Clarity ${e.score}/100)`,'',
+    `GOAL: ${g.text||'-'}`,`Metric: ${g.metric||'-'}`,`From ${g.baseline||'?'} to ${g.target||'?'} by ${fmtDate(g.deadline)||'?'}`,`Why: ${g.why||'-'}`,'',
+    `AUDIENCE: ${p.audience||'-'}`,`MESSAGE: ${p.message||'-'}`,`CHANNELS: ${p.channels.join(', ')||'-'}`,
+    `BUDGET: ${num(p.budget)>0?'€'+Number(p.budget).toLocaleString('en-GB'):'-'}`,`WORK DUE: ${fmtDate(p.due)||'-'}`,`MUST-HAVES: ${p.mandatories||'-'}`,'',
+    'KPIs:',...c.kpis.filter(k=>k.name).map(k=>`- ${k.name}: target ${k.target||'?'} (measured in ${k.source||'?'})`),
+    `CHECK-INS: ${c.checkins.filter(validDate).map(fmtDate).join(', ')||'-'}`,`SIGN-OFF: ${c.owner||'-'}`];
+  if(e.qs.length) L.push('','OPEN QUESTIONS:',...e.qs.map(q=>'- '+q));
+  return L.join('\n');
+}
+function copyBrief(){
+  const t=briefText();
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Brief copied')).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); toast('Brief copied');
+  });
+}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2400); }
+
+buildDynamic(); fillForm(); go('start');
+</script>
 </body>
 </html>
