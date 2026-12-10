@@ -571,12 +571,12 @@ function align(b,a){
   const g=b.goal,p=b.plan;
   const rows=[
     {k:'goal',label:'Main goal',brand:g.text.trim(),agency:a.goal,match:!!g.text.trim()&&a.goal===g.text.trim()&&smart(b).score>=4,
-      fix:smart(b).score<4?'Make the goal SMART (score 4/5 or more) so it can\'t be mistaken for another goal.':'The agency picked a different goal. Make it more specific.'},
-    {k:'kpi',label:'Primary KPI',brand:g.kpi,agency:a.kpi,match:!!g.kpi&&a.kpi===g.kpi,fix:'Choose one primary KPI on the Goals step.'},
-    {k:'target',label:'Target number',brand:g.target,agency:a.target,match:num(g.target)!==null&&num(a.target)===num(g.target),fix:'Put a target number on the goal.'},
-    {k:'deadline',label:'Deadline',brand:fmtDate(g.deadline),agency:fmtDate(a.deadline),match:!!validDate(g.deadline)&&a.deadline===g.deadline,fix:'Replace "this year" with a real date.'},
-    {k:'segment',label:'Audience',brand:p.segment,agency:a.segment,match:!!p.segment&&a.segment===p.segment,fix:'Choose one primary audience on the Plan step.'},
-    {k:'budget',label:'Budget',brand:num(p.budget)>0?euro(p.budget):'',agency:num(a.budget)!==null?euro(a.budget):'',match:num(p.budget)>0&&num(a.budget)===num(p.budget),fix:'State the budget clearly on the Plan step.'},
+      fix:!g.text.trim()?'Write the campaign goal on the Goals step.':smart(b).score<4?'Make the goal SMART (score 4/5 or more) on the Goals step, so it can\'t be mistaken for another goal.':'The agency picked a different goal. Make the goal sentence more specific.'},
+    {k:'kpi',label:'Primary KPI',brand:g.kpi,agency:a.kpi,match:!!g.kpi&&a.kpi===g.kpi,fix:!g.kpi?'Choose one primary KPI on the Goals step.':'The agency chose a different KPI. Make the primary KPI clearer in the brief.'},
+    {k:'target',label:'Target number',brand:g.target,agency:a.target,match:num(g.target)!==null&&num(a.target)===num(g.target),fix:num(g.target)===null?'Add a target number on the Goals step.':'The agency remembered a different target. Put the number in the goal sentence too.'},
+    {k:'deadline',label:'Deadline',brand:fmtDate(g.deadline),agency:fmtDate(a.deadline),match:!!validDate(g.deadline)&&a.deadline===g.deadline,fix:!validDate(g.deadline)?'Add a real deadline date on the Goals step.':'The agency remembered a different deadline. Make the date clearer in the brief.'},
+    {k:'segment',label:'Audience',brand:p.segment,agency:a.segment,match:!!p.segment&&a.segment===p.segment,fix:!p.segment?'Choose one primary audience on the Plan step.':'The agency understood a different audience. Describe the audience more precisely on the Plan step.'},
+    {k:'budget',label:'Budget',brand:num(p.budget)>0?euro(p.budget):'',agency:num(a.budget)!==null?euro(a.budget):'',match:num(p.budget)>0&&num(a.budget)===num(p.budget),fix:!(num(p.budget)>0)?'Add the budget on the Plan step.':'The agency remembered a different budget. State the budget clearly on the Plan step.'},
   ];
   rows.forEach(r=>{ r.conf=a.conf?.[r.k]||0; });
   const matches=rows.filter(r=>r.match).length, mism=rows.length-matches;
@@ -776,7 +776,7 @@ function openMirror(data){
   $('mAlign').textContent=r.pct+'%';
   $('mAlign').style.color = r.pct===100?'var(--ok)':r.pct>=50?'var(--warn)':'var(--bad)';
   $('mRisk').textContent = r.risk===null ? '?' : euro(r.risk);
-  $('mRisk').style.color = r.risk ? 'var(--bad)' : 'var(--ok)';
+  $('mRisk').style.color = r.risk===null ? 'var(--warn)' : r.risk>0 ? 'var(--bad)' : 'var(--ok)';
   $('mRiskNote').innerHTML = r.risk===null
     ? 'No budget in the brief, so the money at risk can\'t even be calculated.'
     : `€ at risk = budget ${euro(b.plan.budget)} × ${r.mism}/${r.total} mismatches × 0.33. Marketers estimate about a third of budget is wasted because of poor briefs (IPA BetterBriefs, 2021).`;
