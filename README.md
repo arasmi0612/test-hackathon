@@ -31,6 +31,6 @@ Claude Code (Anthropic) for the code · plain HTML, CSS and JavaScript in one `i
 No backend, no login, no API keys. Briefs and answers travel inside the link (URL hash) and are saved in the browser (localStorage).
 
 ## Team
-Aras (builder) · [first name] (product lead) · [first name] (researcher) · [first name] (tester and video lead)
+Aras (builder) · Nedas · Emilija · Vakaris · Smilte · Vytė
 
 All data in this app is invented example data. "Lumo" is a fictional brand, and "Ieva" is a persona.
