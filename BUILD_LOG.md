@@ -1,0 +1,29 @@
+# Build log: BriefMirror (MNG304 hackathon, M2 "The brief nobody understood")
+
+Live: https://arasmi0612.github.io/test-hackathon/
+
+## First prompt
+Build partner brief for Claude: the challenge (M2, Topic 07 Entrepreneurial Planning), the IPA BetterBriefs evidence (80% vs 10%, a third of budget wasted), required theory (Goals → Plan → Control, SMART, Value Proposition Canvas with the agency as customer), output (Brief Clarity Score, one-page brief, open agency questions, "Ready to send" gate), and tech rules (single index.html, no backend, no keys, mobile-first). Suggested app: "BriefCheck".
+
+## Three biggest changes (what + why)
+1. **v1 BriefCheck (08:40–09:15).** Goals → Plan → Control wizard with a live SMART meter, an Agency view (VPC) and a Brief Clarity Score that gates "Ready to send". *Why:* get a working core live fast and put the theory directly into the scoring.
+2. **Pivot to BriefMirror (09:20).** Instead of only scoring the brand's own brief, the app now *measures* whether the agency understood it. The brand sends a link, the agency reads the brief and takes a blind quiz (goal, KPI, target, deadline, audience, budget, plus confidence 1–5) and gives VPC feedback. The Mirror then shows brand vs agency side by side with an Alignment Score and "€ at risk". "Agreed" only unlocks at 100%. Demo mode simulates the agency so the demo works on one phone. *Why:* the problem is a gap between two sides (80% vs 10%), so the app should show that gap, not just one side's self-assessment.
+3. _(to come)_
+
+## AI errors and fixes
+- Saving crashed the app in the preview window, where browser storage is blocked → saving now fails quietly (this also protects phones in private browsing).
+- The first automatic check of the live site never ran (a `?` in the URL broke the shell command) → fixed the command and confirmed the live page by hand.
+- On a phone, the SMART meter sat below the form → moved it above the inputs so it's visible while typing.
+- Labels wrapped on small screens ("Time-bound", "Agency understood · sure 4/5") → shortened them and made the text smaller.
+
+## Course theory used, where it shows, how it changes the output
+| Theory | Where in the app | How it changes the output |
+|---|---|---|
+| **Planning: Goals → Plan → Control** | Brand steps are labelled 1 Goals, 2 Plan, 3 Control; the Mirror is labelled "Control: alignment check" | Each stage feeds the Brief Clarity Score (40 Goals / 30 Plan / 30 Control). The Mirror is the control loop: compare, fix, re-send (round 2, 3…) until 100% |
+| **SMART goals** | Live S/M/A/R/T meter and specific warnings on the Goals step | SMART score = 40% of Clarity. In the Mirror, the goal only counts as a match if it scores SMART 4/5 or more, so a vague goal can never be "Agreed" |
+| **Value Proposition Canvas (agency = customer)** | Plan step "Agency view preview" (jobs / pains / gains light up); agency side panel "Value Proposition Canvas — agency as customer" (job, pains, gains) | Missing items become red warnings and generate the "questions the agency will ask". The agency's pains and gains appear on the Mirror for the brand to fix |
+
+**€ at risk** = budget × (mismatches ÷ 6 checks) × 0.33, based on the IPA BetterBriefs estimate that about a third of marketing budget is wasted on poor briefs.
+
+## AI-use declaration
+The code (HTML/CSS/JS) was written by Claude (Anthropic, Claude Code) from our prompts. The team chose the problem, the theory and the app concept, decided on the pivot, and tested every version on phones. All example data ("Lumo" oat drink) is fictional. No personal data, no API keys, no backend.
