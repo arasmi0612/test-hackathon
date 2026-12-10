@@ -17,6 +17,14 @@ Build partner brief for Claude: the challenge (M2, Topic 07 Entrepreneurial Plan
 - **Photo hero start screen (~11:00).** On the team's request (inspired by a landing-page design shot), the start screen became a full-width hero: night-skyline photo ("Illuminated skyscrapers in Chicago at night" by Shur Shu, Unsplash License, compressed to ~220 KB and stored in the repo), big headline "Briefs, understood.", glass cards that show the product itself (Brand meant vs Agency heard, 17% aligned, €11k at risk) and a stats strip (80% / 10% / ⅓). "How it works" shrank to 3 short cards. *Why:* the old start screen was crowded and judges decide in seconds; the hero explains the app at a glance.
 
 ## AI errors and fixes
+- **Full audit against the hackathon rules (~11:20).** Claude found and fixed:
+  - **Security:** data from share links went into the page unchecked, so a crafted link could run code. All link data is now cleaned and type-checked on arrival (also makes old or partial links safe).
+  - **Confusing Mirror row:** when the agency picked exactly the brand's goal but the goal wasn't SMART, it showed identical text as "Mismatch". It now says "Too vague" and explains why.
+  - **Wrong button:** "Demo shortcut" could appear on a real agency result if that phone had run the demo before. Fixed: it now follows the result, not the phone.
+  - **Dates:** check-ins and delivery dates in the past, and delivery after the goal deadline, were not flagged. Now warned and scored.
+  - **Rules:** example data is now labelled as examples (hero, demo brief, simulated agency answers); a real research company's name was removed from the example; the ⅓ figure is shown as "estimated" (as in the evidence); "€ at risk" is labelled an estimate.
+  - **Missing from the brief:** the "Ready to send" status (only green when critical checks pass) was lost in the pivot. Restored; a brief that isn't ready can still be sent as a draft.
+  - **Single file:** the hero photo was a separate file; it is now embedded in index.html.
 - The redesign hid the score badge's label on phones (it showed only a number) and cut off SMART letter labels ("MEASURABL") → restored "Clarity" and resized the labels and header so nothing wraps or clips.
 - Saving crashed the app in the preview window, where browser storage is blocked → saving now fails quietly (this also protects phones in private browsing).
 - The first automatic check of the live site never ran (a `?` in the URL broke the shell command) → fixed the command and confirmed the live page by hand.
