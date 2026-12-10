@@ -40,6 +40,6 @@ Claude Code (Anthropic) for the code · Lovable for a teammate's restyle and v3 
 No backend, no login, no API keys. Briefs and answers travel inside the link (URL hash) and are saved in the browser (localStorage).
 
 ## Team
-Aras (builder) · Nedas · Emilija · Vakaris · Smilte · Vytė
+Aras (builder) · Nedas (builder/tester) · Emilija (video lead) · Vakaris (product lead) · Smilte (researcher) · Vytė (video/product lead)
 
 All data in this app is invented example data. "Lumo" is a fictional brand, and "Ieva" is a persona.
