@@ -1,6 +1,6 @@
 # Build log: BriefMirror (MNG304 hackathon, M2 "The brief nobody understood")
 
-Team: Aras (builder) · Nedas · Emilija · Vakaris · Smilte · Vytė
+Team: Aras (builder) · Nedas (builder/tester) · Emilija (video lead) · Vakaris (product lead) · Smilte (researcher) · Vytė (video/product lead)
 
 Live: https://arasmi0612.github.io/test-hackathon/
 
