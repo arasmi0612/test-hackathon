@@ -308,6 +308,7 @@
     <div class="card">
       <h3>Questions the agency will probably ask</h3>
       <ol class="qs" id="questions"></ol>
+      <p class="hide" id="noQs" style="margin:0;font-size:14px">None — the agency has what it needs.</p>
     </div>
     <div class="brief" id="briefDoc"></div>
 
@@ -377,6 +378,7 @@
       <div class="stat"><div class="n" id="mRisk" style="color:var(--bad)">€0</div><div class="t">€ at risk</div></div>
     </div>
     <p class="src" id="mRiskNote" style="margin:8px 0 14px"></p>
+    <div class="status ok hide" id="mImprove"></div>
     <div class="status" id="mStatus"></div>
 
     <div class="card">
@@ -415,7 +417,7 @@ function blank(){
     goal:{text:'',kpi:'',baseline:'',target:'',deadline:'',why:''},
     plan:{segment:'',audience:'',message:'',channels:[],budget:'',due:'',mandatories:''},
     control:{source:'',kpi2:{name:'',source:'',target:''},checkins:['',''],owner:''},
-    round:1, demo:false
+    round:1, demo:false, history:[]
   };
 }
 // Fictional brand "Lumo" (oat drink). Demo data only.
@@ -454,7 +456,7 @@ function setK(obj,path,val){ const ks=path.split('.'); let o=obj; ks.slice(0,-1)
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
 const baseUrl = () => location.href.split('#')[0];
-const briefOnly = b => ({goal:b.goal,plan:b.plan,control:b.control,round:b.round||1});
+const briefOnly = b => ({goal:b.goal,plan:b.plan,control:b.control,round:b.round||1,history:b.history||[]});
 function hashStr(s){ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))|0; return Math.abs(h); }
 
 /* ---------- THEORY 1: SMART ---------- */
@@ -646,7 +648,8 @@ function renderBrand(){
   const bar=(l,v,m)=>`<div><div class="l"><span>${l}</span><b>${Math.round(v)}/${m}</b></div><div class="track"><div style="width:${v/m*100}%"></div></div></div>`;
   $('breakdown').innerHTML = bar('Goals: SMART',e.smartPts,40)+bar('Plan: Agency view',e.vpcPts,30)+bar('Control: KPI & check-ins',e.ct.pts,30);
   $('critical').innerHTML=e.critical.map(c=>`<li class="${c.ok?'ok':'no'}"><i>${c.ok?'✓':'✗'}</i>${c.label}</li>`).join('');
-  $('questions').innerHTML = e.qs.length ? e.qs.map(q=>`<li>${esc(q)}</li>`).join('') : '<li>None. The agency has what it needs.</li>';
+  $('questions').innerHTML = e.qs.map(q=>`<li>${esc(q)}</li>`).join('');
+  $('questions').classList.toggle('hide',!e.qs.length); $('noQs').classList.toggle('hide',!!e.qs.length);
   $('briefDoc').innerHTML = briefHTML(S, `Campaign brief · Round ${S.round} · Clarity ${s}/100`);
   $('roundTag').textContent = `· Round ${S.round}`;
   $('simBtn').classList.toggle('hide', !S.demo);
@@ -777,6 +780,9 @@ function openMirror(data){
   $('mRiskNote').innerHTML = r.risk===null
     ? 'No budget in the brief, so the money at risk can\'t even be calculated.'
     : `€ at risk = budget ${euro(b.plan.budget)} × ${r.mism}/${r.total} mismatches × 0.33. Marketers estimate about a third of budget is wasted because of poor briefs (IPA BetterBriefs, 2021).`;
+  const first=(b.history||[])[0], riskTxt=v=>v===null||v===undefined?'?':euro(v);
+  $('mImprove').className='status '+(r.pct===100?'ok':'mid')+(first?'':' hide');
+  if(first) $('mImprove').innerHTML=`Since round ${first.round}: Alignment ${first.pct}% → ${r.pct}%, € at risk ${riskTxt(first.risk)} → ${riskTxt(r.risk)}`;
   const agreed=r.pct===100;
   $('mStatus').className='status '+(agreed?'ok':'no');
   $('mStatus').textContent = agreed ? '✓ Agreed. Brand and agency read the brief the same way. Work can start.' : `Not agreed: ${r.mism} mismatch(es). "Agreed" unlocks at 100% alignment. Fix the brief and re-send.`;
@@ -794,10 +800,11 @@ function openMirror(data){
 }
 function fixBrief(){
   const demo=S.demo; history.replaceState(null,'',baseUrl());
-  setBrief({...JSON.parse(JSON.stringify(M.b)), round:(M.b.round||1)+1, demo});
+  setBrief({...JSON.parse(JSON.stringify(M.b)), round:(M.b.round||1)+1, demo, history:nextHistory()});
   go('goals'); toast('Fix the red items, then re-send to the agency.');
 }
-function demoFixed(){ history.replaceState(null,'',baseUrl()); setBrief(FIXED_EXAMPLE); go('send'); toast('Same brief, fixed. Now simulate the agency again.'); }
+function nextHistory(){ const r=align(M.b,M.a); return [...(M.b.history||[]), {round:M.b.round||1, pct:r.pct, risk:r.risk===null?null:Math.round(r.risk)}]; }
+function demoFixed(){ const h=nextHistory(); history.replaceState(null,'',baseUrl()); setBrief({...FIXED_EXAMPLE, round:(M.b.round||1)+1, history:h}); go('send'); toast('Same brief, fixed. Now simulate the agency again.'); }
 function demoMode(){
   setBrief(BAD_EXAMPLE);
   const b=briefOnly(S);
