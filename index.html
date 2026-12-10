@@ -136,6 +136,19 @@
   .mrow .fix{font-size:12px;color:#7d1a1f;margin-top:4px}
   .big2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .big2 .stat .n{font-size:30px}
+  /* Share preview (chat-message style) */
+  .modal{position:fixed;inset:0;background:rgba(15,20,30,.55);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+  .modal .sheet{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px;max-height:90vh;overflow:auto}
+  @media (min-width:640px){ .modal{align-items:center} .modal .sheet{border-radius:16px} }
+  .chan{font-weight:800;font-size:15px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  .chan button{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+  .msg{display:flex;gap:10px;font-size:15px;line-height:1.45}
+  .msg .av{flex:none;width:38px;height:38px;border-radius:8px;background:var(--brand);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+  .msg .who{font-weight:800}
+  .msg .who small{font-weight:700;font-size:10px;background:#eceff3;color:var(--muted);border-radius:4px;padding:1px 4px;margin-left:4px;vertical-align:1px}
+  .msg .who time{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+  .msg .body{border-left:4px solid var(--line);padding-left:10px;margin-top:4px}
+  .msg a{color:#1264a3;word-break:break-all}
   .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#16202c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90vw}
   .toast.show{opacity:1}
   .hide{display:none!important}
@@ -212,6 +225,8 @@
     </div>
 
     <div class="card">
+      <label for="g_brand" style="margin-top:0">Brand name <small>(optional, used for sharing)</small></label>
+      <input type="text" id="g_brand" data-k="goal.brand" placeholder="e.g. Lumo">
       <label for="g_text">Campaign goal <small>(one sentence)</small></label>
       <textarea id="g_text" data-k="goal.text" placeholder="e.g. Increase unprompted awareness of our oat drink among 18–24 year-olds in Lithuania"></textarea>
       <label for="g_kpi">Primary KPI <small>(how you'll measure it)</small></label>
@@ -283,6 +298,8 @@
       </div>
       <label for="c_owner">Who signs off on the brand side?</label>
       <input type="text" id="c_owner" data-k="control.owner" placeholder="e.g. Brand Manager, Lumo">
+      <div style="margin-top:14px"><span class="theory" style="margin-left:0">Control: scheduled reviews</span></div>
+      <button class="btn ghost block" style="margin-top:8px" onclick="downloadIcs(S)">Add check-ins to calendar</button>
     </div>
 
     <div class="card">
@@ -319,6 +336,10 @@
       <div id="shareOut" class="hide">
         <div class="linkbox"><input type="text" id="shareLink" readonly><button class="btn ghost" onclick="copyField('shareLink')">Copy</button></div>
         <p class="src">Send this link to your agency (email, Slack, WhatsApp).</p>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn ghost" onclick="emailAgency()">Email to agency</button>
+        <button class="btn ghost" onclick="openShare('send')">Share to Slack / Teams</button>
       </div>
       <button class="btn dark block hide" id="simBtn" style="margin-top:10px" onclick="simulateAgency()">Demo: simulate the agency's answers</button>
     </div>
@@ -399,6 +420,15 @@
   <button class="btn ghost" id="backBtn">Back</button>
   <button class="btn" id="nextBtn">Next</button>
 </div></div>
+<div class="modal hide" id="shareModal" onclick="if(event.target===this)closeShare()"><div class="sheet">
+  <div class="chan"><span id="shChan"># campaign</span><button onclick="closeShare()" aria-label="Close">×</button></div>
+  <div class="msg"><div class="av">BM</div><div style="min-width:0;flex:1">
+    <div class="who">BriefMirror<small>APP</small><time id="shTime"></time></div>
+    <div class="body" id="shBody"></div>
+  </div></div>
+  <p class="src" style="margin:12px 0 0">Preview only. Copy the message and paste it into Slack or Teams. Nothing is sent automatically.</p>
+  <div class="actions"><button class="btn" onclick="copyText(shareText)">Copy message</button><button class="btn ghost" onclick="closeShare()">Close</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -414,7 +444,7 @@ const WASTE = 0.33; // IPA BetterBriefs: about a third of budget wasted on poor 
 
 function blank(){
   return {
-    goal:{text:'',kpi:'',baseline:'',target:'',deadline:'',why:''},
+    goal:{brand:'',text:'',kpi:'',baseline:'',target:'',deadline:'',why:''},
     plan:{segment:'',audience:'',message:'',channels:[],budget:'',due:'',mandatories:''},
     control:{source:'',kpi2:{name:'',source:'',target:''},checkins:['',''],owner:''},
     round:1, demo:false, history:[]
@@ -422,13 +452,13 @@ function blank(){
 }
 // Fictional brand "Lumo" (oat drink). Demo data only.
 const BAD_EXAMPLE = {
-  goal:{text:'Make Gen Z love our brand this year',kpi:'',baseline:'',target:'',deadline:'',why:''},
+  goal:{brand:'Lumo',text:'Make Gen Z love our brand this year',kpi:'',baseline:'',target:'',deadline:'',why:''},
   plan:{segment:'',audience:'Gen Z',message:'',channels:['TikTok'],budget:'40000',due:'',mandatories:''},
   control:{source:'',kpi2:{name:'',source:'',target:''},checkins:['',''],owner:''},
   round:1, demo:true
 };
 const FIXED_EXAMPLE = {
-  goal:{text:'Increase unprompted brand awareness of Lumo oat drink among 18–24 year-olds in Lithuania',kpi:KPIS[0],baseline:'12',target:'20',deadline:'2027-06-30',why:'18–24s are the fastest-growing oat-drink buyers; awareness drives first trial in stores, supporting our +15% sales plan for 2027'},
+  goal:{brand:'Lumo',text:'Increase unprompted brand awareness of Lumo oat drink among 18–24 year-olds in Lithuania',kpi:KPIS[0],baseline:'12',target:'20',deadline:'2027-06-30',why:'18–24s are the fastest-growing oat-drink buyers; awareness drives first trial in stores, supporting our +15% sales plan for 2027'},
   plan:{segment:SEGMENTS[1],audience:'Students and young workers in Vilnius and Kaunas who buy coffee on the go and spend 1h+ a day on TikTok',message:'Lumo tastes like a treat, not a compromise',channels:['TikTok','Influencers','In-store'],budget:'40000',due:'2027-02-15',mandatories:'Logo end-frame, allergen line "contains oats"'},
   control:{source:'Quarterly brand tracker (Norstat panel)',kpi2:{name:'Video completion rate',source:'TikTok Ads Manager',target:'25%'},checkins:['2027-03-31','2027-05-15'],owner:'Brand Manager, Lumo'},
   round:2, demo:true
@@ -795,8 +825,10 @@ function openMirror(data){
   const list=(t,arr,extra)=>`<p style="margin:8px 0 4px"><b>${t}</b></p>${arr.length||extra?`<ul style="margin:0;padding-left:20px">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}${extra?`<li><i>"${esc(extra)}"</i></li>`:''}</ul>`:'<p class="src" style="margin:0">Nothing.</p>'}`;
   $('mVpc').innerHTML = `<p style="margin:0"><b>Their job with this brief:</b> ${esc(a.job)||'<span class="missing">not stated</span>'}</p>`+list('Pains: missing or unclear',a.pains,a.painText)+list('Gains: what would help',a.gains,a.gainText);
   $('mActions').innerHTML = agreed
-    ? `<button class="btn" onclick="copyText(briefText(M.b))">Copy agreed brief</button><button class="btn ghost" onclick="window.print()">Print / save as PDF</button>`
+    ? `<button class="btn" onclick="copyText(briefText(M.b))">Copy agreed brief</button><button class="btn ghost" onclick="window.print()">Print / save as PDF</button>
+       <div><span class="theory" style="margin-left:0">Control: scheduled reviews</span><button class="btn ghost block" style="margin-top:6px" onclick="downloadIcs(M.b)">Add check-ins to calendar</button></div>`
     : `<button class="btn" onclick="fixBrief()">Fix the brief (round ${(b.round||1)+1})</button>${S.demo?'<button class="btn ghost" onclick="demoFixed()">Demo shortcut: load the fixed brief</button>':''}`;
+  $('mActions').innerHTML += `<button class="btn ghost" onclick="openShare('mirror')">Share to Slack / Teams</button>`;
 }
 function fixBrief(){
   const demo=S.demo; history.replaceState(null,'',baseUrl());
@@ -828,6 +860,56 @@ function copyText(t){
 }
 function copyField(id){ copyText($(id).value); }
 function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- Share: chat preview, calendar, email (no API, no webhook) ---------- */
+const brandName = b => (b.goal.brand||'').trim();
+const campaignName = b => { const t=b.goal.text.trim(), n=brandName(b); const short=t.length>60?t.slice(0,57)+'…':t; return (n?n+': ':'')+(short||'Untitled campaign'); };
+const agencyLink = b => baseUrl()+'#b='+enc(briefOnly(b));
+let shareText='';
+function openShare(where){
+  let title,lines,link,ok;
+  if(where==='mirror'){
+    const r=align(M.b,M.a), first=(M.b.history||[])[0], rt=v=>v===null||v===undefined?'?':euro(v);
+    ok=r.pct===100; link=baseUrl()+'#r='+enc(M);
+    title=`Brief alignment check, round ${M.b.round||1}`;
+    lines=[['Campaign',campaignName(M.b)],['Alignment Score',r.pct+'%'+(first?` (was ${first.pct}%)`:'')],['€ at risk',rt(r.risk===null?null:Math.round(r.risk))+(first?` (was ${rt(first.risk)})`:'')],
+      ['Status',ok?'✅ Agreed: work can start':`❌ Not agreed: ${r.mism} mismatch(es)`]];
+    $('shChan').textContent='# campaign-'+(brandName(M.b).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'brand');
+  } else {
+    const e=evaluate(S); ok=false; link=agencyLink(S);
+    title=`New brief for the agency, round ${S.round}`;
+    lines=[['Campaign',campaignName(S)],['Brief Clarity',e.score+'/100'],['Alignment Score','not measured yet (agency quiz pending)'],['€ at risk','not measured yet'],['Status','❌ Not agreed yet: agency please take the blind quiz']];
+    $('shChan').textContent='# campaign-'+(brandName(S).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'brand');
+  }
+  $('shTime').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  $('shBody').innerHTML=`<b>${esc(title)}</b><br>`+lines.map(([k,v])=>`${esc(k)}: <b>${esc(v)}</b>`).join('<br>')+`<br><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link.length>80?link.slice(0,77)+'…':link)}</a>`;
+  shareText=`*BriefMirror: ${title}*\n`+lines.map(([k,v])=>`${k}: *${v}*`).join('\n')+`\n${link}`;
+  $('shareModal').classList.remove('hide');
+}
+function closeShare(){ $('shareModal').classList.add('hide'); }
+
+function downloadIcs(b){
+  const dates=b.control.checkins.filter(validDate);
+  if(!dates.length){ toast('Add at least one check-in date first.'); return; }
+  const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const ymd=d=>d.replace(/-/g,'');
+  const next=d=>{ const t=new Date(d+'T00:00:00'); t.setDate(t.getDate()+1); return t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0'); };
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const g=b.goal, desc=`Primary KPI: ${g.kpi||'not set'}\nTarget: ${g.target||'?'} by ${fmtDate(g.deadline)||'?'}\nMeasured in: ${b.control.source||'?'}${b.control.kpi2.name?`\nSecondary KPI: ${b.control.kpi2.name} (target ${b.control.kpi2.target||'?'})`:''}\nGoal: ${g.text||'-'}`;
+  const ev=dates.map((d,i)=>['BEGIN:VEVENT',`UID:briefmirror-${ymd(d)}-${i}-${hashStr(g.text)}@briefmirror`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${next(d)}`,
+    `SUMMARY:${icsEsc('BriefMirror check-in: '+campaignName(b))}`,`DESCRIPTION:${icsEsc(desc)}`,'END:VEVENT'].join('\r\n'));
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BriefMirror//EN','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n');
+  const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  const a=document.createElement('a'); a.href=url; a.download='briefmirror-check-ins.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast(`${dates.length} check-in(s) added to the calendar file.`);
+}
+
+function emailAgency(){
+  const subj=`Campaign brief for review: ${campaignName(S)}`;
+  const body=`Hi,\n\nHere is our campaign brief (round ${S.round}). Please read it, then answer the short blind quiz (about 3 minutes) and send us back the link it gives you. That way we can check we understand the brief the same way before work starts.\n\n${agencyLink(S)}\n\nThanks!`;
+  location.href=`mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+}
 
 /* ---------- Routing by link ---------- */
 function route(){
