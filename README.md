@@ -35,7 +35,7 @@ Brand managers think their briefs are clear, agencies don't: **80% of marketers 
 | **Value Proposition Canvas, with the agency as the customer of the brief** | Plan step: the agency's jobs, pains and gains turn green or red. Agency side: the agency taps its pains and gains. | Missing items become "questions the agency will ask" and lower the score. The agency's pains link straight to the field that fixes them. |
 
 ## Built with
-Claude Code (Anthropic) for the code · plain HTML, CSS and JavaScript in one `index.html` · GitHub Pages for hosting · night-skyline photo by Shur Shu on Unsplash (Unsplash License), embedded in the file.
+Claude Code (Anthropic) for the code · Lovable for a teammate's restyle and v3 · plain HTML, CSS and JavaScript in one `index.html` · GitHub Pages for hosting · night-skyline photo by Shur Shu on Unsplash (Unsplash License), embedded in the file.
 
 No backend, no login, no API keys. Briefs and answers travel inside the link (URL hash) and are saved in the browser (localStorage).
 
