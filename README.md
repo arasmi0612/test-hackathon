@@ -13,10 +13,19 @@ Brand managers think their briefs are clear, agencies don't: **80% of marketers 
 <!-- Our research quote (word for word): "…" — first name, job -->
 
 ## What the app does
-- **Main feature: the Mirror.** The brand writes the brief and sends one link. The agency reads it, then does a **60-second blind check** (one question per screen, taps only): main goal, how success is measured, target, audience, priority ranking, what failure looks like, and how sure they are. The Mirror leads with **"N things your agency is sure about, and wrong"**, then shows brand vs agency side by side, the clarity rating gap (brand vs agency, 1–10), an **Alignment Score** and the **budget exposed to rework** (illustrative range: budget × share of answers not aligned × 10–33%). "Agreed" only unlocks when every critical answer matches. The brand fixes the flagged fields and re-sends until both sides agree, *before* work starts.
-- **Second feature: the brief builder.** Goals → Plan → Control, with a live SMART check, a Brief Clarity Score, the questions the agency will ask, and a "Ready to send" status that only turns green when the critical checks pass.
-- **Brief X-ray:** paste an existing brief or Slack message; vague words are flagged, usable numbers and dates are detected and can fill in a new brief.
-- **Demo mode** fills in a vague example brief and simulated agency answers, so the whole flow can be tried on one phone.
+**Main task: find out whether the agency understood your brief, before any work or money starts.**
+
+1. **Write the brief** in three steps (Goals → Plan → Control). A live SMART check, a **Brief Clarity Score** and the questions the agency will ask show what is missing. "Ready to send" only turns green when the critical checks pass.
+2. **Keep a private answer key.** Rate your own brief (1–10), rank what matters most, and say what failure would look like. The agency never sees this.
+3. **Send one link.** The agency reads the brief, then does a **60-second blind check** with the brief hidden: one question per screen, taps only (main goal, KPI, target, audience, priority ranking, failure, how sure they are). It sends a link back.
+4. **The Mirror** compares the two sides. It leads with **"N things your agency is sure about, and wrong"**, then shows brand vs agency side by side, the clarity gap (your rating vs theirs), an **Alignment Score** and the **budget exposed to rework** (illustrative range: budget × share of answers not aligned × 10–33%).
+5. **Fix and re-send.** A fix list with "Go →" buttons jumps to the exact field to change. Each round shows the improvement since round 1. **"Agreed"** only unlocks when every critical answer matches.
+
+**Also in the app**
+- **Brief X-ray:** paste an existing brief or Slack message; vague words are flagged, usable numbers and dates are detected and can start a new brief.
+- **Fits the team's workflow:** email the brief to the agency, share the result to Slack / Teams, and add the agreed check-ins to the calendar (.ics).
+- **Demo mode:** a vague example brief plus simulated agency answers, so the whole flow works on one phone.
+- Works on any phone, no login, light and dark mode.
 
 ## Course theory inside the app
 | Model | Where the user sees it | What it changes |
