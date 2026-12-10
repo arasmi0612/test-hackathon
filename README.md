@@ -13,16 +13,17 @@ Brand managers think their briefs are clear, agencies don't: **80% of marketers 
 <!-- Our research quote (word for word): "…" — first name, job -->
 
 ## What the app does
-- **Main feature: the Mirror.** The brand writes the brief and sends one link. The agency reads it, then answers a **blind quiz** (main goal, KPI, target, deadline, audience, budget, plus how sure they are). The Mirror puts brand and agency answers side by side and shows an **Alignment Score** and the **€ at risk** (estimate: budget × share of mismatches × ⅓). "Agreed" only unlocks at 100%. The brand fixes the brief and re-sends until both sides agree, *before* work starts.
+- **Main feature: the Mirror.** The brand writes the brief and sends one link. The agency reads it, then does a **60-second blind check** (one question per screen, taps only): main goal, how success is measured, target, audience, priority ranking, what failure looks like, and how sure they are. The Mirror leads with **"N things your agency is sure about, and wrong"**, then shows brand vs agency side by side, the clarity rating gap (brand vs agency, 1–10), an **Alignment Score** and the **budget exposed to rework** (illustrative range: budget × share of answers not aligned × 10–33%). "Agreed" only unlocks when every critical answer matches. The brand fixes the flagged fields and re-sends until both sides agree, *before* work starts.
 - **Second feature: the brief builder.** Goals → Plan → Control, with a live SMART check, a Brief Clarity Score, the questions the agency will ask, and a "Ready to send" status that only turns green when the critical checks pass.
-- **Demo mode** fills in a bad example brief and simulated agency answers, so the whole flow can be tried on one phone.
+- **Brief X-ray:** paste an existing brief or Slack message; vague words are flagged, usable numbers and dates are detected and can fill in a new brief.
+- **Demo mode** fills in a vague example brief and simulated agency answers, so the whole flow can be tried on one phone.
 
 ## Course theory inside the app
 | Model | Where the user sees it | What it changes |
 |---|---|---|
-| **Planning: goals → plan → control** | The three steps are labelled 1 Goals, 2 Plan, 3 Control. The Mirror is labelled "Control: alignment check"; check-in dates are "Control: scheduled reviews" (calendar export). | Each stage feeds the Brief Clarity Score (40 / 30 / 30). The Mirror is the control loop: compare plan with reality, correct, re-send. |
-| **SMART goals** | Live S-M-A-R-T meter and specific warnings on the Goals step ("No number: how will you measure 'love'?", "'This year' is not a deadline"). | 40% of the Clarity Score. In the Mirror, the goal only counts as a match if it scores SMART 4/5 or more, so a vague goal can never be "Agreed". |
-| **Value Proposition Canvas, with the agency as the customer of the brief** | Plan step: jobs, pains and gains turn green or red. Agency side: the agency states its job, pains and gains. | Missing items become the "questions the agency will ask" and lower the score. The agency's pains and gains appear on the Mirror for the brand to fix. |
+| **Planning: goals → plan → control** | The three steps are labelled 1 Goals, 2 Plan, 3 Control. The Mirror is labelled "Control: alignment check"; check-in dates are "Control: scheduled reviews" (calendar export). | Each stage feeds the Brief Clarity Score (40 / 30 / 30). Control asks for a data source, a failure definition and future check-in dates. The Mirror is the control loop: compare plan with what the agency understood, correct, re-send. |
+| **SMART goals** | Live S-M-A-R-T meter on the Goals step and in the X-ray, with specific warnings ("No number: how will you measure 'love'?"). | 40% of the Clarity Score. In the Mirror, a goal the agency recognised but that scores below SMART 4/5 counts only as "Same goal, but vague" (half a match), so a vague goal can never be "Agreed". |
+| **Value Proposition Canvas, with the agency as the customer of the brief** | Plan step: the agency's jobs, pains and gains turn green or red. Agency side: the agency taps its pains and gains. | Missing items become "questions the agency will ask" and lower the score. The agency's pains link straight to the field that fixes them. |
 
 ## Built with
 Claude Code (Anthropic) for the code · plain HTML, CSS and JavaScript in one `index.html` · GitHub Pages for hosting · night-skyline photo by Shur Shu on Unsplash (Unsplash License), embedded in the file.
