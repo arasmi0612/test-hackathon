@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BriefMirror: did the agency understand your brief?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <meta name="description" content="Check whether your agency truly understood your brief.">
 <meta property="og:title" content="BriefMirror">
 <meta property="og:description" content="Check whether your agency truly understood your brief.">
@@ -19,14 +22,16 @@
     --shadow-lg:0 2px 4px rgba(16,24,40,.04),0 16px 40px rgba(16,24,40,.08);
   }
   *{box-sizing:border-box}
+  .ic{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.14em}
+  .status .ic{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
   .why{font-size:13px;line-height:1.45;color:var(--muted);border-left:3px solid var(--brand);padding:2px 0 2px 10px;margin:8px 0 12px}
   .why b{color:var(--ink)}
   .persona{display:flex;gap:12px;align-items:flex-start}
-  .persona .pic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:900;display:grid;place-items:center;font-size:17px}
+  .persona .pic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:800;display:grid;place-items:center;font-size:17px}
   blockquote.quote{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--brand-soft);font-size:15px}
   blockquote.quote cite{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:6px}
   html,body{margin:0}
-  body{font:15.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
+  body{font:400 15.5px/1.55 "Outfit",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
     background:radial-gradient(1200px 520px at 50% -140px,#e3e9fb 0%,rgba(241,228,242,0) 70%),var(--bg);background-repeat:no-repeat;
     -webkit-font-smoothing:antialiased;min-height:100vh}
   ::selection{background:#dbe3fb}
@@ -34,7 +39,7 @@
   /* Header */
   header{position:sticky;top:0;z-index:10;background:var(--aub);border-bottom:0;box-shadow:0 1px 0 rgba(0,0,0,.15),0 8px 24px rgba(15,27,61,.18)}
   .bar{max-width:820px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .logo{color:#fff;font-weight:900;font-size:18px;letter-spacing:-.02em;cursor:pointer;display:inline-flex;align-items:center;gap:0;white-space:nowrap}
+  .logo{color:#fff;font-weight:800;font-size:18px;letter-spacing:-.02em;cursor:pointer;display:inline-flex;align-items:center;gap:0;white-space:nowrap}
   .logo::before{content:"";width:22px;height:22px;border-radius:7px;background:linear-gradient(90deg,var(--gold) 0 50%,#fff 50% 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);margin-right:8px}
   .logo span{color:var(--gold)}
   .side{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.14);color:#fff;margin-left:10px;vertical-align:2px}
@@ -45,6 +50,7 @@
   .score-pill .delta.show{opacity:1}
   .steps{max-width:820px;margin:0 auto;display:none;padding:0 20px 12px;gap:6px}
   .steps button{flex:1;border:1px solid rgba(255,255,255,.2);background:transparent;padding:7px 4px;font:inherit;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s}
+  .steps button b .ic{width:11px;height:11px}
   .steps button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);font-size:11px}
   .steps button.on{color:var(--aub);background:#fff;border-color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18)}
   .steps button.on b{background:var(--gold);color:var(--aub)}
@@ -56,9 +62,9 @@
   .screen.on{display:block;animation:rise .35s ease both}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-  h1{font-size:34px;line-height:1.12;letter-spacing:-.02em;margin:10px 0 14px;font-weight:900}
-  h2{font-size:24px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.025em;font-weight:900}
-  h3{font-size:15px;margin:0 0 10px;font-weight:700;letter-spacing:-.01em}
+  h1{font-size:34px;line-height:1.12;letter-spacing:-.02em;margin:10px 0 14px;font-weight:800}
+  h2{font-size:24px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.02em;font-weight:800}
+  h3{font-size:15px;margin:0 0 10px;font-weight:700;letter-spacing:-.02em}
   .kicker{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .lead{color:var(--muted);margin:0 0 20px;font-size:16px}
   .card{background:var(--card);border:1px solid rgba(15,23,42,.06);border-radius:var(--r);padding:22px;margin:0 0 16px;box-shadow:var(--shadow)}
@@ -70,7 +76,7 @@
       radial-gradient(900px 500px at 85% 10%,#3557e6 0%,rgba(53,87,230,0) 60%),linear-gradient(160deg,#0f1b3d,#081028);}
   .hero-in{max-width:820px;margin:0 auto;display:grid;gap:26px}
   .hero .pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
-  .hero h1{color:#fff;font-size:48px;line-height:1.02;letter-spacing:-.035em;margin:16px 0 14px}
+  .hero h1{color:#fff;font-size:48px;line-height:1.02;letter-spacing:-.02em;font-weight:800;margin:16px 0 14px}
   .hero-copy p{color:rgba(255,255,255,.82);font-size:16.5px;max-width:30em;margin:0 0 22px}
   .hero-copy p b{color:#fff}
   .hero-btns{display:flex;gap:10px;flex-wrap:wrap}
@@ -87,14 +93,14 @@
   .g-mirror{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
   .g-row small,.g-score small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,.65);font-weight:700}
   .g-row b{font-size:14px;line-height:1.3}
-  .g-x{width:30px;height:30px;border-radius:50%;background:#ef4444;display:grid;place-items:center;font-weight:900;font-size:14px;box-shadow:0 0 0 4px rgba(239,68,68,.25)}
+  .g-x{width:30px;height:30px;border-radius:50%;background:#ef4444;display:grid;place-items:center;font-size:16px;color:#fff;box-shadow:0 0 0 4px rgba(239,68,68,.25)}
   .g-score{display:flex;align-items:center;justify-content:space-around;text-align:center}
-  .g-big{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1}
+  .g-big{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
   .g-bad{color:#ff8a8a}
   .g-sep{width:1px;height:40px;background:rgba(255,255,255,.2)}
   .hero-stats{max-width:820px;margin:26px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.15)}
   .hero-stats div{background:rgba(7,14,36,.55);padding:12px 10px;font-size:12px;line-height:1.35;color:rgba(255,255,255,.8);backdrop-filter:blur(8px)}
-  .hero-stats b{display:block;font-size:24px;font-weight:900;color:#fff;letter-spacing:-.02em}
+  .hero-stats b{display:block;font-size:24px;font-weight:800;color:#fff;letter-spacing:-.02em}
   .hero-stats b.g-bad{color:#ff8a8a}
   .hero-src{max-width:820px;margin:8px auto 0;font-size:11px;color:rgba(255,255,255,.55)}
   .sec-title{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:22px 0 10px}
@@ -114,7 +120,7 @@
   /* Start */
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 10px}
   .stat{background:#fff;border:1px solid rgba(15,23,42,.06);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
-  .stat .n{font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1}
+  .stat .n{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
   .stat .t{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
   .stat.full{grid-column:1/-1}
   .src{font-size:12.5px;color:var(--muted)}
@@ -178,7 +184,7 @@
   .vpc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
   .vpc li{font-size:13.5px;display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border-radius:8px;background:#fff;color:#991b1b;border:1px solid #fde2e2}
   .vpc li.ok{color:#065f46;border-color:#c9f0dd}
-  .vpc li i{font-style:normal;font-weight:800;flex:none;width:16px}
+  .vpc li i{font-style:normal;flex:none;width:16px;height:16px;display:grid;place-items:center;margin-top:2px} .vpc li i .ic{width:16px;height:16px}
   .kpi{border:1px dashed #d6dae3;border-radius:12px;padding:6px 14px 14px;margin-top:14px;background:#fafbfd}
   .kpi .t{font-size:11px;font-weight:700;color:var(--muted);margin-top:8px;text-transform:uppercase;letter-spacing:.08em}
 
@@ -192,7 +198,7 @@
   .track div{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:8px;transition:width .4s}
   .checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
   .checks li{font-size:14px;display:flex;gap:10px;align-items:center}
-  .checks li i{font-style:normal;font-weight:800;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px}
+  .checks li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none} .checks li i .ic{width:13px;height:13px;stroke-width:2.5}
   .checks li.ok i{color:var(--ok);background:var(--ok-soft)} .checks li.no i{color:var(--bad);background:var(--bad-soft)}
   .status{border-radius:14px;padding:14px 16px;font-weight:600;margin:0 0 16px;font-size:14.5px;border:1px solid transparent}
   .status.no{background:var(--bad-soft);color:#991b1b;border-color:#fde2e2}
@@ -234,13 +240,13 @@
   .mrow.ok{border-color:#c9f0dd;box-shadow:inset 4px 0 0 var(--ok)}
   .mirror .mrow:nth-child(2){animation-delay:.06s}.mirror .mrow:nth-child(3){animation-delay:.12s}.mirror .mrow:nth-child(4){animation-delay:.18s}.mirror .mrow:nth-child(5){animation-delay:.24s}.mirror .mrow:nth-child(6){animation-delay:.3s}
   .mrow .h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
-  .mrow .h span:last-child{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bad-soft);color:var(--bad)}
+  .mrow .h span:last-child{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bad-soft);color:var(--bad)}
   .mrow.ok .h span:last-child{background:var(--ok-soft);color:var(--ok)}
   .mrow .cols{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:10px;font-size:14px}
   .mrow .cols>div{padding:0 14px 0 0}
   .mrow .cols>div+div{padding:0 0 0 14px;border-left:2px dashed #e2e5ec}
   .mrow .cols small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:2px}
-  .mrow .flag{font-size:12.5px;font-weight:700;color:var(--bad);margin-top:10px;padding:7px 10px;background:var(--bad-soft);border-radius:8px}
+  .mrow .flag{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--bad);margin-top:10px;padding:7px 10px;background:var(--bad-soft);border-radius:8px}
   .mrow .fix{font-size:12.5px;color:#475569;margin-top:8px}
   .big2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .big2 .stat{padding:20px}
@@ -251,7 +257,7 @@
   .modal .sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px;max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);animation:rise .25s ease both}
   @media (min-width:640px){ .modal{align-items:center} .modal .sheet{border-radius:20px} }
   .chan{font-weight:800;font-size:15px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
-  .chan button{border:0;background:#f1f3f8;width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;color:var(--muted)}
+  .chan button{border:0;background:#f1f3f8;width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;color:var(--muted);display:grid;place-items:center}
   .msg{display:flex;gap:10px;font-size:15px;line-height:1.5}
   .msg .av{flex:none;width:38px;height:38px;border-radius:9px;background:var(--aub);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
   .msg .who{font-weight:800}
@@ -264,11 +270,19 @@
   .hide{display:none!important}
 
 
-  .ring div{font-weight:900}
+  .ring div{font-weight:800}
   /* Theme toggle */
-  .theme-toggle{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;white-space:nowrap}
-  .theme-toggle:hover{background:rgba(255,255,255,.2)}
-  @media (max-width:420px){ .theme-toggle{font-size:0;padding:6px 9px} .theme-toggle::first-letter{font-size:14px} }
+  .theme-toggle{position:relative;flex:none;width:56px;height:30px;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);cursor:pointer;transition:background .2s,border-color .2s}
+  .theme-toggle:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35)}
+  .theme-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .tt-icon{position:absolute;top:50%;transform:translateY(-50%);display:grid;color:rgba(255,255,255,.5)}
+  .tt-icon .ic{width:13px;height:13px}
+  .tt-sun{left:8px} .tt-moon{right:8px}
+  .tt-knob{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);display:grid;place-items:center;transition:transform .2s ease,background .2s ease}
+  .tt-knob .ic{width:14px;height:14px}
+  .k-sun{display:grid;color:#ecb22e} .k-moon{display:none}
+  html.bm-dark .tt-knob{transform:translateX(26px);background:#1b2340}
+  html.bm-dark .k-sun{display:none} html.bm-dark .k-moon{display:grid;color:#dbe3ff}
 
   /* Dark mode (Slack-like) */
   html.bm-dark{--ink:#f2f1f3;--muted:#ababad;--line:#35373b;--bg:#1a1d21;--card:#222529;--brand:#9db1ff;--brand-soft:#222b48;
@@ -334,14 +348,14 @@
     <div><span class="logo" onclick="home()">Brief<span>Mirror</span></span><span class="side" id="sideTag">Brand</span></div>
     <div style="display:flex;align-items:center;gap:12px">
     <div class="score-pill" id="pill"><span class="pl-long">Brief </span>Clarity <b id="pillScore">0</b><span class="delta" id="pillDelta"></span></div>
-    <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Switch dark or light background">🌙 Dark</button>
+    <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" role="switch" aria-checked="false" aria-label="Dark mode"><span class="tt-icon tt-sun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="tt-icon tt-moon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="tt-knob"><span class="k-sun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="k-moon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></span></button>
     </div>
   </div>
   <nav class="steps" id="steps">
     <button data-go="goals"><b>1</b>Goals</button>
     <button data-go="plan"><b>2</b>Plan</button>
     <button data-go="control"><b>3</b>Control</button>
-    <button data-go="send"><b>➜</b>Send</button>
+    <button data-go="send"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></b>Send</button>
   </nav>
 </header>
 
@@ -364,7 +378,7 @@
           <span class="ex-tag">Example result</span>
           <div class="glass g-mirror">
             <div class="g-row"><small>Brand meant</small><b>Awareness 12% → 20% by June</b></div>
-            <div class="g-x">✗</div>
+            <div class="g-x"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></div>
             <div class="g-row"><small>Agency heard</small><b>Go viral on TikTok</b></div>
           </div>
           <div class="glass g-score">
@@ -618,7 +632,7 @@
   <button class="btn" id="nextBtn">Next</button>
 </div></div>
 <div class="modal hide" id="shareModal" onclick="if(event.target===this)closeShare()"><div class="sheet">
-  <div class="chan"><span id="shChan"># campaign</span><button onclick="closeShare()" aria-label="Close">×</button></div>
+  <div class="chan"><span id="shChan"># campaign</span><button onclick="closeShare()" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
   <div class="msg"><div class="av">BM</div><div style="min-width:0;flex:1">
     <div class="who">BriefMirror<small>APP</small><time id="shTime"></time></div>
     <div class="body" id="shBody"></div>
@@ -630,6 +644,12 @@
 
 
 <script>
+const ICON = {
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  alertTriangle:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  alertCircle:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const ORDER = ['goals','plan','control','send'];
 const CHANNELS = ['TikTok','Instagram','YouTube','Influencers','Outdoor (OOH)','In-store','Radio','Email'];
 const KPIS = ['Unprompted brand awareness (%)','Sales revenue (€)','Units sold','Social engagement rate (%)','Followers gained','Website visits','Sign-ups / leads','First-time buyers (trial)'];
@@ -874,7 +894,7 @@ function renderBrand(){
   $('smartMeter').innerHTML=Object.entries(e.sm.parts).map(([k,ok])=>`<div class="letter ${ok?'ok':''}"><b>${k}</b><span>${names[k]}</span></div>`).join('');
   $('smartScore').textContent=e.sm.score+'/5';
   $('smartWarns').innerHTML = e.sm.warnings.length ? e.sm.warnings.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="good">SMART goal. The agency knows exactly what success means.</li>';
-  $('vpc').innerHTML=e.v.map(c=>`<div class="col"><h4>${c.col}</h4><ul>${c.items.map(i=>`<li class="${i.ok?'ok':''}"><i>${i.ok?'✓':'!'}</i>${esc(i.label)}</li>`).join('')}</ul></div>`).join('');
+  $('vpc').innerHTML=e.v.map(c=>`<div class="col"><h4>${c.col}</h4><ul>${c.items.map(i=>`<li class="${i.ok?'ok':''}"><i>${i.ok?ic('check'):ic('alertCircle')}</i>${esc(i.label)}</li>`).join('')}</ul></div>`).join('');
   $('controlWarns').innerHTML = e.ct.warnings.length ? e.ct.warnings.map(x=>`<li>${esc(x)}</li>`).join('') : '<li class="good">KPI source and check-ins agreed. Both sides can track progress.</li>';
   $('kpiEcho').textContent = S.goal.kpi || 'not chosen yet';
 
@@ -882,14 +902,14 @@ function renderBrand(){
   $('ring').style.setProperty('--p',s); $('ring').style.setProperty('--c',col); $('ringScore').textContent=s;
   const bar=(l,v,m)=>`<div><div class="l"><span>${l}</span><b>${Math.round(v)}/${m}</b></div><div class="track"><div style="width:${v/m*100}%"></div></div></div>`;
   $('breakdown').innerHTML = bar('Goals: SMART',e.smartPts,40)+bar('Plan: Agency view',e.vpcPts,30)+bar('Control: KPI & check-ins',e.ct.pts,30);
-  $('critical').innerHTML=e.critical.map(c=>`<li class="${c.ok?'ok':'no'}"><i>${c.ok?'✓':'✗'}</i>${c.label}</li>`).join('');
+  $('critical').innerHTML=e.critical.map(c=>`<li class="${c.ok?'ok':'no'}"><i>${c.ok?ic('check'):ic('x')}</i>${c.label}</li>`).join('');
   $('questions').innerHTML = e.qs.map(q=>`<li>${esc(q)}</li>`).join('');
   $('questions').classList.toggle('hide',!e.qs.length); $('noQs').classList.toggle('hide',!!e.qs.length);
   $('briefDoc').innerHTML = briefHTML(S, `Campaign brief · Round ${S.round} · Clarity ${s}/100`);
   $('roundTag').textContent = `· Round ${S.round}`;
   const fails=e.critical.filter(c=>!c.ok).length, ready=!fails && s>=70;
   $('readyStatus').className='status '+(ready?'ok':'no');
-  $('readyStatus').textContent = ready ? '✓ Ready to send: all critical checks pass.' : `✗ Not ready to send: ${fails?fails+' critical check(s) failing':'Brief Clarity below 70'}. You can still send it as a draft, so the agency shows you what's unclear.`;
+  $('readyStatus').innerHTML = ready ? ic('check')+'Ready to send: all critical checks pass.' : ic('x')+`Not ready to send: ${fails?fails+' critical check(s) failing':'Brief Clarity below 70'}. You can still send it as a draft, so the agency shows you what's unclear.`;
   $('sendBtn').textContent = ready ? 'Send to agency' : 'Send draft to agency anyway';
   $('bExample').classList.toggle('hide', !S.demo);
   $('simBtn').classList.toggle('hide', !S.demo);
@@ -1026,12 +1046,12 @@ function openMirror(data){
   if(first) $('mImprove').innerHTML=`Since round ${first.round}: Alignment ${first.pct}% → ${r.pct}%, € at risk ${riskTxt(first.risk)} → ${riskTxt(r.risk)}`;
   const agreed=r.pct===100;
   $('mStatus').className='status '+(agreed?'ok':'no');
-  $('mStatus').textContent = agreed ? '✓ Agreed. Brand and agency read the brief the same way. Work can start.' : `Not agreed: ${r.mism} mismatch(es). "Agreed" unlocks at 100% alignment. Fix the brief and re-send.`;
+  $('mStatus').innerHTML = agreed ? ic('check')+'Agreed. Brand and agency read the brief the same way. Work can start.' : ic('x')+`Not agreed: ${r.mism} mismatch(es). "Agreed" unlocks at 100% alignment. Fix the brief and re-send.`;
   $('mRows').innerHTML=r.rows.map(x=>`<div class="mrow ${x.match?'ok':''}">
-      <div class="h"><span>${x.label}</span><span>${x.match?'✓ Match':x.vague?'✗ Too vague':'✗ Mismatch'}</span></div>
+      <div class="h"><span>${x.label}</span><span>${x.match?ic('check')+'Match':ic('x')+(x.vague?'Too vague':'Mismatch')}</span></div>
       <div class="cols"><div><small>Brand said</small>${x.brand?esc(x.brand):'<span class="missing">Not in brief</span>'}</div>
       <div><small>Agency · ${x.conf}/5 sure</small>${x.agency?esc(x.agency):'<span class="missing">No answer</span>'}</div></div>
-      ${!x.match&&x.conf>=4?'<div class="flag">⚠ Confident but wrong: the agency would start work on this.</div>':''}
+      ${!x.match&&x.conf>=4?'<div class="flag">'+ic('alertTriangle')+'Confident but wrong: the agency would start work on this.</div>':''}
       ${!x.match?`<div class="fix">Fix: ${esc(x.fix)}</div>`:''}</div>`).join('');
   const list=(t,arr,extra)=>`<p style="margin:8px 0 4px"><b>${t}</b></p>${arr.length||extra?`<ul style="margin:0;padding-left:20px">${arr.map(x=>`<li>${esc(x)}</li>`).join('')}${extra?`<li><i>"${esc(extra)}"</i></li>`:''}</ul>`:'<p class="src" style="margin:0">Nothing.</p>'}`;
   $('mVpc').innerHTML = `<p style="margin:0"><b>Their job with this brief:</b> ${esc(a.job)||'<span class="missing">not stated</span>'}</p>`+list('Pains: missing or unclear',a.pains,a.painText)+list('Gains: what would help',a.gains,a.gainText);
@@ -1157,7 +1177,7 @@ buildBrand(); fillBrand(); route();
 
 function applyTheme(dark){
   document.documentElement.classList.toggle('bm-dark', dark);
-  var b=document.getElementById('themeToggle'); if(b) b.textContent = dark ? '☀️ Light' : '🌙 Dark';
+  var b=document.getElementById('themeToggle'); if(b) b.setAttribute('aria-checked', dark ? 'true' : 'false');
 }
 function toggleTheme(){
   var dark=!document.documentElement.classList.contains('bm-dark');

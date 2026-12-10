@@ -17,6 +17,7 @@ Build partner brief for Claude: the challenge (M2, Topic 07 Entrepreneurial Plan
 - **Photo hero start screen (~11:00).** On the team's request (inspired by a landing-page design shot), the start screen became a full-width hero: night-skyline photo ("Illuminated skyscrapers in Chicago at night" by Shur Shu, Unsplash License, compressed to ~220 KB and stored in the repo), big headline "Briefs, understood.", glass cards that show the product itself (Brand meant vs Agency heard, 17% aligned, €11k at risk) and a stats strip (80% / 10% / ⅓). "How it works" shrank to 3 short cards. *Why:* the old start screen was crowded and judges decide in seconds; the hero explains the app at a glance.
 
 ## AI errors and fixes
+- **Design polish (~11:35, design only, no logic changed):** Outfit font (Google Fonts, system-font fallback), every emoji icon replaced with consistent line SVG icons (check, x, alert, send), and a sliding sun/moon switch instead of the "Dark/Light" emoji button. ✅/❌ kept only in the copied Slack/Teams text. Demo, the real agency link flow and dark mode retested.
 - **Full audit against the hackathon rules (~11:20).** Claude found and fixed:
   - **Security:** data from share links went into the page unchecked, so a crafted link could run code. All link data is now cleaned and type-checked on arrival (also makes old or partial links safe).
   - **Confusing Mirror row:** when the agency picked exactly the brand's goal but the goal wasn't SMART, it showed identical text as "Mismatch". It now says "Too vague" and explains why.
