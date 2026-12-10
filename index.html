@@ -489,9 +489,9 @@
         <div><b>80%</b> of marketers think they write good briefs</div>
         <div><b class="g-bad">10%</b> of agencies agree</div>
         <div><b>⅓</b> of budget estimated wasted on poor briefs</div>
-        <div><b>88%</b> of agencies unclear how work will be judged</div>
-        <div><b>65%</b> of agencies unclear on the target audience</div>
-        <div><b>3 → 5</b> rework rounds per job, and growing</div>
+        <div><b>83%</b> of agency staff call the typical brief unfocused</div>
+        <div><b>79%</b> of agency staff call it unclear</div>
+        <div><b>3 in 5</b> marketers use the creative work to find their strategy</div>
       </div>
       <p class="hero-src">Source: IPA BetterBriefs, 1,700+ marketers and agency staff, 70+ countries, 2021. · Photo: Shur Shu / Unsplash</p>
     </div>
@@ -1041,7 +1041,7 @@ function align(b,a){
       fix:tB===null?'Add a target number to the goal.':'The agency took away a different target. Put the number in the goal sentence too.',field:'g_target'},
     {k:'segment',label:'Audience',brand:p.segment,agency:a.segment,conf:conf.segment||0,
       status:!p.segment?'missing':a.segment===p.segment?(p.segment==='Everyone'?'vague':'match'):'mismatch',
-      fix:!p.segment?'Choose one primary audience. 65% of agencies say audiences are unclear.':'The agency understood a different audience. Describe who, where and their habits.',field:p.segment?'p_aud':'p_seg'},
+      fix:!p.segment?'Choose one primary audience, so the agency doesn't have to guess who it is for.':'The agency understood a different audience. Describe who, where and their habits.',field:p.segment?'p_aud':'p_seg'},
     {k:'prio',label:'Top priority',brand:prioLabel((b.priorities||[])[0]),agency:prioLabel((a.prios||[])[0]),
       status:!(b.priorities||[]).length?'missing':(a.prios||[])[0]===b.priorities[0]?'match':'mismatch',
       fix:`Say plainly what matters most (${prioLabel((b.priorities||[])[0])||'your #1'}) in "Why it matters".`,field:'g_why'},
@@ -1383,7 +1383,7 @@ function openMirror(data){
   $('mRisk').style.fontSize = r.lo!==null && r.hi>=1 ? '22px' : '';
   $('mRiskNote').innerHTML = r.lo===null
     ? 'No budget in the brief, so exposure can\'t even be estimated.'
-    : `Illustrative range = budget ${euro(b.plan.budget)} × ${r.off}/${r.rows.length} critical answers not aligned × 10–33%. The 33% upper bound is the IPA BetterBriefs (2021) estimate of budget wasted on poor briefs; rework rounds have grown from 3 to 5. Alignment counts "vague" as half, and adds the ranking agreement.`;
+    : `Illustrative range = budget ${euro(b.plan.budget)} × ${r.off}/${r.rows.length} critical answers not aligned × 10–33%. The 33% upper bound is the IPA BetterBriefs (2021) estimate of budget wasted on poor briefs. Alignment counts "vague" as half, and adds the ranking agreement.`;
   const first=(b.history||[])[0];
   $('mImprove').className='status '+(r.agreed?'ok':'mid')+(first?'':' hide');
   if(first) $('mImprove').innerHTML=`Since round ${first.round}: confidently wrong ${first.cw??'?'} → ${cw.length} · alignment ${first.pct}% → ${r.pct}%${first.gap!=null&&r.gap!=null?` · rating gap ${first.gap} → ${r.gap}`:''}`;
