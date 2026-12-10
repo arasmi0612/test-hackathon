@@ -285,6 +285,20 @@
   html.bm-dark .k-sun{display:none} html.bm-dark .k-moon{display:grid;color:#dbe3ff}
 
   /* Dark mode (Slack-like) */
+  /* Light mode: night-blue page that continues the skyline photo; cards stay white */
+  html:not(.bm-dark) body{background:linear-gradient(180deg,#14234a 0,#1b2f5e 520px,#1e3566 100%) fixed;--bg:#1b2f5e}
+  html:not(.bm-dark) main{--ink:#f3f6ff;--muted:#b8c5e8;--line:rgba(255,255,255,.16);color:var(--ink)}
+  html:not(.bm-dark) main .card,html:not(.bm-dark) main .stat,html:not(.bm-dark) main .brief,html:not(.bm-dark) main .s3,html:not(.bm-dark) main .status{--ink:#1d1c1d;--muted:#616061;--line:#e8e6ea;color:var(--ink)}
+  html:not(.bm-dark) main .exnote{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.28);color:#d5def5}
+  html:not(.bm-dark) .toast{background:#fff;color:#1d1c1d;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  html:not(.bm-dark) main > .screen > .kicker,html:not(.bm-dark) main #agRead > .kicker,html:not(.bm-dark) main #agQuiz > .kicker,html:not(.bm-dark) main #agDone > .kicker{color:var(--gold)}
+  html:not(.bm-dark) main > .screen > .why,html:not(.bm-dark) main [id^=ag] > .why{border-left-color:var(--gold)}
+  html:not(.bm-dark) main > .screen > .why b{color:#fff}
+  html:not(.bm-dark) main > .screen .kicker .theory,html:not(.bm-dark) main [id^=ag] .kicker .theory{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  html:not(.bm-dark) .nav{background:rgba(15,27,61,.82);border-top-color:rgba(255,255,255,.1)}
+  html:not(.bm-dark) .nav .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+  html:not(.bm-dark) .nav .btn.ghost:hover{background:rgba(255,255,255,.08)}
+  html:not(.bm-dark) ::selection{background:#7dd3fc;color:#0f1b3d}
   html.bm-dark{--ink:#f2f1f3;--muted:#ababad;--line:#35373b;--bg:#1a1d21;--card:#222529;--brand:#9db1ff;--brand-soft:#222b48;
     --ok:#5fd39a;--ok-soft:#173a2a;--warn:#f5b26b;--warn-soft:#3d2c19;--bad:#ff7b80;--bad-soft:#3d1c1f;color-scheme:dark}
   html.bm-dark body{background:radial-gradient(1200px 520px at 50% -140px,#1b2340 0%,rgba(27,35,64,0) 70%),var(--bg);background-repeat:no-repeat;color:var(--ink)}
